@@ -1,6 +1,6 @@
 # Astra3 for macOS
 
-**Structural Analysis Toolkit for PDB Rendering Automation**
+**Toolkit for Reproducible Protein Structure Analysis and Comparison**
 
 Version 2.0.3 · macOS 12 or later · universal (Intel and Apple Silicon)
 
