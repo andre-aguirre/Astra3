@@ -1,13 +1,13 @@
 // Builds the hero illustration's Cα trace from a real PDB-format file.
 //
 //   node scripts/make-trace.mjs <file.pdb> [chain] [label]
-//   e.g. node scripts/make-trace.mjs ~/Documents/Astra3/Protein_outputs/1ERJ_Output/Session/1ERJ.pdb C "PDB 1ERJ · TUP1 WD40 DOMAIN"
+//   e.g. node scripts/make-trace.mjs 1ERJ.pdb C "PDB 1ERJ · TUP1 WD40 DOMAIN"
 //
 // Writes src/lib/trace-data.json: one Cα per residue (first model, first
 // alternate location, observed atoms only) and a secondary-structure class
 // per residue from Cα geometry (helix: i→i+3 about 5-6 Å; strand: i-2→i+2
 // about 13 Å), which only sets the tube width. Coordinates are rounded to
-// 0.01 Å. Update the hero's caption to the same label.
+// 0.01 Å.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [file, chainArg, label] = process.argv.slice(2);

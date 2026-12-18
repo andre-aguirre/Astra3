@@ -1,20 +1,14 @@
 /**
- * Central site configuration.
- *
- * Everything that changes between releases lives here: the version, download
- * links, platform availability and release notes. Pages and components read
- * from this file, so none of these values are repeated in markup.
- *
- * Platform availability is set per platform below. Every download button,
- * platform card, note and page heading reads `status` and `url`, so changing
- * them here is the only edit a platform launch or withdrawal needs.
+ * What the site says about the current release: the version, download links,
+ * system requirements and release notes. Every page reads them from here, so
+ * visitors see the same version and the same downloads throughout.
  */
 
 export type PlatformStatus = 'available' | 'comingSoon';
 
 export interface Release {
   version: string;
-  date: string; // ISO date, or 'TBD' until the release is out
+  date: string; // ISO date, or 'TBD' before the release is out
   items: [title: string, detail: string][];
 }
 
@@ -33,18 +27,18 @@ export const CONFIG = {
   doi,
   doiUrl: `https://doi.org/${doi}`,
   releasesUrl: `${githubUrl}/releases`,
-  /** Always resolves to the newest GitHub release, so the site needs no rebuild when a .dmg changes. */
+  /** Always resolves to the newest GitHub release, so the download is never an old version. */
   latestReleaseUrl: `${githubUrl}/releases/latest`,
   contactEmail: 'andreaguirre20@outlook.com',
   linkedinUrl: 'https://www.linkedin.com/in/andre-alain-aguirre/',
-  /** A YouTube/Vimeo embed URL or a local /video path. null shows "Demo video coming soon". */
+  /** Address of the demo video, shown first among the app screenshots; null when there is none. */
   demoVideoUrl: null as string | null,
 
   platforms: {
     macos: {
       status: 'available' as PlatformStatus,
       name: 'macOS',
-      /** null → latestReleaseUrl */
+      /** null: the newest release on GitHub */
       url: null as string | null,
       requirements: 'macOS 12 Monterey or later',
       arch: 'Universal: Intel and Apple Silicon',
