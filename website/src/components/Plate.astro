@@ -1,0 +1,28 @@
+---
+/** A ray-traced render on its plate, with a Front | Back switch when there are two views. */
+import { u } from '../lib/url';
+interface Props { views: { src: string; alt: string; label?: string }[]; width?: number; height?: number }
+const { views, width = 900, height = 760 } = Astro.props;
+---
+<figure class="plate" data-plate>
+  <div class:list={['plate-stage', views.length > 1 && 'swap']}>
+    {views.map((v, i) => <img class:list={[i === 0 && 'on']} loading="lazy" decoding="async" src={u(`/img/show/${v.src}.webp`)} width={width} height={height} alt={v.alt} aria-hidden={i === 0 ? undefined : 'true'} />)}
+  </div>
+  <figcaption class="plate-bar">
+    <span><slot /></span>
+    {views.length > 1 && <span class="seg" role="group" aria-label="View">{views.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>)}</span>}
+  </figcaption>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-plate]').forEach((el) => {
+    const imgs = [...el.querySelectorAll<HTMLElement>('.swap img')];
+    const btns = [...el.querySelectorAll<HTMLButtonElement>('.seg button')];
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      btns.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)));
+      imgs.forEach((im, j) => {
+        im.classList.toggle('on', i === j);
+        if (i === j) im.removeAttribute('aria-hidden'); else im.setAttribute('aria-hidden', 'true');
+      });
+    }));
+  });
+</script>

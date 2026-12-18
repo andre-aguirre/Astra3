@@ -5,6 +5,7 @@ interface Props { sections: Section[] }
 const { sections } = Astro.props;
 const groups = [...new Set(sections.map((s) => s.group))].map((g) => ({ g, items: sections.filter((s) => s.group === g) }));
 ---
+<div id="progress" aria-hidden="true"></div>
 <div class="wrap">
   <details class="docnav-m" id="docnavM">
     <summary>On this page</summary>
@@ -20,18 +21,14 @@ const groups = [...new Set(sections.map((s) => s.group))].map((g) => ({ g, items
   </div>
 </div>
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-doc]')];
-  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-    if (en.isIntersecting) links.forEach((a) => a.classList.toggle('active', a.dataset.doc === en.target.id));
-  }), { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('.doc section').forEach((s) => io.observe(s));
+  import { spy } from '../lib/spy';
+  spy([...document.querySelectorAll<HTMLAnchorElement>('[data-doc]')]);
   const m = document.getElementById('docnavM') as HTMLDetailsElement;
   m.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (m.open = false)));
   const bar = document.getElementById('progress')!;
-  bar.hidden = false;
   const onScroll = () => {
     const h = document.documentElement;
-    bar.style.width = ((h.scrollTop / Math.max(1, h.scrollHeight - innerHeight)) * 100).toFixed(2) + '%';
+    bar.style.transform = `scaleX(${(h.scrollTop / Math.max(1, h.scrollHeight - innerHeight)).toFixed(4)})`;
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>

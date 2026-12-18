@@ -6,33 +6,32 @@ import { u } from '../lib/url';
 interface Props { current?: string }
 const { current = '' } = Astro.props;
 const links = [
-  ['features', 'Features'], ['docs', 'Documentation'], ['download', 'Download'], ['research', 'Research'],
+  ['features', 'Features'], ['docs', 'Documentation'], ['research', 'Research'], ['changelog', 'Changelog'],
 ] as const;
 ---
 <header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href={u('/')} aria-label="Astra3 home"><img src={u('/img/logo-256.png')} alt="" width="28" height="28" />Astra3</a>
-    <nav aria-label="Primary">
+  <div class="wrap nav-bar">
+    <a class="brand" href={u('/')} aria-label="Astra3 home"><img src={u('/img/logo-96.webp')} alt="" width="32" height="32" />Astra3</a>
+    <nav class="nav-desktop" aria-label="Primary">
       <ul class="nav-links">
         {links.map(([k, label]) => <li><a href={u(`/${k}`)} aria-current={current === k ? 'page' : undefined}>{label}</a></li>)}
       </ul>
     </nav>
     <div class="nav-right">
       <a class="icon-btn" href={CONFIG.githubUrl} target="_blank" rel="noopener" aria-label="Astra3 on GitHub"><Fragment set:html={ICON.github} /></a>
-      <DownloadButton platform="any" size="sm" label="Download" />
+      <DownloadButton platform="any" size="sm" label="Download" current={current === 'download'} />
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><Fragment set:html={ICON.menu} /></button>
     </div>
   </div>
-  <div class="mobile-menu" id="mobileMenu" hidden>
-    <div class="wrap" style="height:auto;display:block">
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Menu">
+    <div class="wrap">
       <ul>
-        {links.map(([k, label]) => <li><a href={u(`/${k}`)}>{label}</a></li>)}
-        <li><a href={u('/changelog')}>Changelog</a></li>
-        <li><a href={CONFIG.githubUrl} target="_blank" rel="noopener">GitHub</a></li>
+        {links.map(([k, label]) => <li><a href={u(`/${k}`)} aria-current={current === k ? 'page' : undefined}>{label}</a></li>)}
+        <li><a href={u('/about')} aria-current={current === 'about' ? 'page' : undefined}>About</a></li>
       </ul>
-      <DownloadButton platform="any" label="Download Astra3" />
+      <DownloadButton platform="any" label="Download Astra3" current={current === 'download'} />
     </div>
-  </div>
+  </nav>
 </header>
 <script>
   const nav = document.getElementById('nav')!;
@@ -40,14 +39,17 @@ const links = [
   const menu = document.getElementById('mobileMenu')!;
   const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Open menu'); };
-  btn.addEventListener('click', () => {
-    const open = menu.hidden; menu.hidden = !open;
+  // The closed menu is visibility:hidden, so its links are out of the tab order.
+  const isOpen = () => menu.classList.contains('open');
+  const set = (open: boolean) => {
+    menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
+  };
+  btn.addEventListener('click', () => set(!isOpen()));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { set(false); btn.focus(); } });
+  addEventListener('pointerdown', (e) => { if (isOpen() && !nav.contains(e.target as Node)) set(false); });
   // Tabbing past the last menu link closes the menu, so keyboard focus never
   // moves onto page content hidden behind it.
-  menu.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (to && !menu.contains(to) && to !== btn) close(); });
-  matchMedia('(min-width: 861px)').addEventListener('change', close);
+  menu.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (to && !menu.contains(to) && to !== btn) set(false); });
+  matchMedia('(min-width: 861px)').addEventListener('change', () => set(false));
 </script>

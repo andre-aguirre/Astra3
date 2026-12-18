@@ -6,12 +6,10 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import StarField from '../components/StarField.astro';
-import PageTransition from '../components/PageTransition.astro';
 import { u } from '../lib/url';
 
 interface Props { title: string; description: string; current?: string; jsonLd?: object; noindex?: boolean }
@@ -48,11 +46,8 @@ const ogImage = new URL(u('/og-image.png'), Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <StarField />
-    <div id="progress" hidden></div>
-    <div class="shell">
-      <Navbar current={current} />
-      <main id="main" tabindex="-1"><PageTransition><slot /></PageTransition></main>
-      <Footer />
-    </div>
+    <Navbar current={current} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
   </body>
 </html>

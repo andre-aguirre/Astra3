@@ -2,39 +2,40 @@
 import { CONFIG } from '../config';
 import { ICON } from '../lib/icons';
 import DownloadButton from './DownloadButton.astro';
-interface Props { platform: 'macos' | 'windows' }
-const { platform } = Astro.props;
+/** `brief` leaves the full specification to the download page. */
+interface Props { platform: 'macos' | 'windows'; brief?: boolean }
+const { platform, brief = false } = Astro.props;
 const mac = CONFIG.platforms.macos;
 const win = CONFIG.platforms.windows;
 const ok = CONFIG.platforms[platform].status === 'available' && (platform === 'macos' || !!win.url);
-const statusText = ok ? 'Available now' : 'Coming soon · Certification in progress';
+const statusText = 'Coming soon · Certification in progress';
 ---
 <div class="plat" id={platform}>
   {platform === 'macos' ? (
     <>
-      <div class="plat-top"><h3><Fragment set:html={ICON.apple} />macOS</h3><span class="status ok"><i></i>{statusText}</span></div>
-      <p class="muted">Version {CONFIG.version}, from GitHub Releases.</p>
-      <dl>
-        <dt>REQUIRES</dt><dd>{mac.requirements} · PyMOL or ChimeraX installed separately, or the built-in Astra3 Engine (test build)</dd>
-        <dt>CHIP</dt><dd>{mac.arch}</dd>
-        <dt>FORMAT</dt><dd class="mono">{mac.formats}</dd>
-        <dt>SIGNING</dt><dd>{mac.signing}</dd>
-      </dl>
+      <div class="plat-top"><h3><Fragment set:html={ICON.apple} />macOS</h3></div>
+      <p>Version {CONFIG.version}, from GitHub Releases.{brief && ` For ${mac.requirements}.`}</p>
+      {!brief && <dl>
+        <dt>Requires</dt><dd>{mac.requirements}, with PyMOL or ChimeraX installed separately, or the built-in Astra3 Engine</dd>
+        <dt>Chip</dt><dd>{mac.arch}</dd>
+        <dt>Format</dt><dd>{mac.formats}</dd>
+        <dt>Signing</dt><dd>{mac.signing}</dd>
+      </dl>}
       <div class="actions"><DownloadButton platform="macos" /><a class="btn btn-ghost" href={CONFIG.latestReleaseUrl} target="_blank" rel="noopener">Release notes</a></div>
     </>
   ) : (
     <>
-      <div class="plat-top"><h3><Fragment set:html={ICON.windows} />Windows</h3><span class={`status${ok ? ' ok' : ''}`}><i></i>{statusText}</span></div>
-      <p class="muted">{ok ? 'From the Microsoft Store.' : 'Windows version coming soon. Microsoft Store certification in progress.'}</p>
-      {ok ? (
+      <div class="plat-top"><h3><Fragment set:html={ICON.windows} />Windows</h3>{!ok && <span class="status"><i></i>{statusText}</span>}</div>
+      <p>{ok ? `From the Microsoft Store.${brief ? ` For ${win.requirements}.` : ''}` : 'Windows version coming soon. Microsoft Store certification in progress.'}</p>
+      {ok ? !brief && (
         <dl>
-          <dt>REQUIRES</dt><dd>{win.requirements} · PyMOL or ChimeraX installed separately, or the built-in Astra3 Engine (test build)</dd>
-          <dt>CHIP</dt><dd class="mono">{win.arch}</dd>
-          <dt>CHANNEL</dt><dd>{win.channel}</dd>
-          <dt>UPDATES</dt><dd>{win.updates}</dd>
+          <dt>Requires</dt><dd>{win.requirements}, with PyMOL or ChimeraX installed separately, or the built-in Astra3 Engine</dd>
+          <dt>Chip</dt><dd>{win.arch}</dd>
+          <dt>Channel</dt><dd>{win.channel}</dd>
+          <dt>Updates</dt><dd>{win.updates}</dd>
         </dl>
       ) : (
-        <dl><dt>CHANNEL</dt><dd>{win.channel}</dd><dt>STATUS</dt><dd>Certification pending</dd></dl>
+        <dl><dt>Channel</dt><dd>{win.channel}</dd><dt>Status</dt><dd>Certification pending</dd></dl>
       )}
       <div class="actions"><DownloadButton platform="windows" /></div>
     </>

@@ -11,7 +11,7 @@
   type Star = { x: number; y: number; layer: number; r: number; ph: number; sp: number; gold: boolean };
   let W = 0, H = 0, stars: Star[] = [];
   function seed() {
-    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(160, (W * H) / 9000));
     stars = Array.from({ length: n }, () => {
       const layer = Math.random() < 0.6 ? 0 : Math.random() < 0.75 ? 1 : 2;
@@ -30,7 +30,8 @@
     }
   }
   seed();
-  addEventListener('resize', () => { seed(); if (reduce) draw(0); });
+  // The canvas is as tall as the largest viewport, so a phone's address bar sliding away does not reseed it.
+  addEventListener('resize', () => { if (cv.clientWidth === W && cv.clientHeight === H) return; seed(); if (reduce) draw(0); });
   if (reduce) draw(0);
   else {
     let last = 0;

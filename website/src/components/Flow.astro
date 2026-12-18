@@ -1,0 +1,61 @@
+---
+/**
+ * A system diagram: stages of boxes joined by lines that carry a pulse from
+ * source to target. The lines are measured from the boxes themselves, so they
+ * meet them at every width, left to right or, on a phone, top to bottom.
+ */
+interface Node { name: string; sub?: string }
+/** `heads` names each stage; shown while the stages run left to right. */
+interface Props { label: string; stages: Node[][]; heads?: string[] }
+const { label, stages, heads } = Astro.props;
+---
+<div class:list={['flow', `s${stages.length}`]} role="group" aria-label={label} data-flow>
+  <svg fill="none" aria-hidden="true"></svg>
+  {stages.map((nodes, i) => <ul aria-label={heads?.[i]} data-head={heads?.[i]}>{nodes.map((n) => <li><b>{n.name}</b>{n.sub && <span>{n.sub}</span>}</li>)}</ul>)}
+</div>
+<script>
+  type Pt = [x: number, y: number];
+  const draw = (el: HTMLElement) => {
+    const svg = el.querySelector('svg')!;
+    const R = el.getBoundingClientRect();
+    const box = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      const l = r.left - R.left, t = r.top - R.top;
+      return { l, t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 };
+    };
+    const stages = [...el.querySelectorAll('ul')];
+    const lines: { d: string; step: number }[] = [];
+    let step = 0;
+    for (let k = 0; k < stages.length - 1; k++) {
+      const a = box(stages[k]), b = box(stages[k + 1]);
+      const across = b.l >= a.r - 1;
+      const line = ([x, y]: Pt, [p, q]: Pt, s: number) => {
+        const mx = (x + p) / 2, my = (y + q) / 2;
+        lines.push({ step: s, d: across ? `M${x} ${y}C${mx} ${y} ${mx} ${q} ${p} ${q}` : `M${x} ${y}C${x} ${my} ${p} ${my} ${p} ${q}` });
+      };
+      const sources = [...stages[k].children].map(box);
+      const boxes = [...stages[k + 1].children].map(box);
+      // Boxes in several rows share a panel, joined once at its top and once at its foot.
+      const rows = (ns: typeof boxes) => !across && ns.some((n) => n.t > ns[0].t + 2);
+      const from = rows(sources) ? [[a.cx, a.b] as Pt] : sources.map((n): Pt => (across ? [n.r, n.cy] : [n.cx, n.b]));
+      const to = rows(boxes) ? [[b.cx, b.t] as Pt] : boxes.map((n): Pt => (across ? [n.l, n.cy] : [n.cx, n.t]));
+      if (from.length === 1) { to.forEach((q) => line(from[0], q, step)); step += 1; continue; }
+      // Several sources meet at one point before they fan out again.
+      const mid = (ps: Pt[]) => (ps[0][1] + ps[ps.length - 1][1]) / 2;
+      const join: Pt = across ? [(a.r + b.l) / 2, (mid(from) + mid(to)) / 2] : [(a.cx + b.cx) / 2, (a.b + b.t) / 2];
+      from.forEach((p) => line(p, join, step));
+      to.forEach((q) => line(join, q, step + 1));
+      step += 2;
+    }
+    svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+    svg.innerHTML = lines.map(({ d }) => `<path class="line" d="${d}"/>`).join('')
+      + lines.map(({ d, step: s }) => `<path class="pulse" d="${d}" style="--step:${s}"/>`).join('');
+    svg.querySelectorAll<SVGPathElement>('.pulse').forEach((p) => p.style.setProperty('--len', String(Math.ceil(p.getTotalLength()))));
+  };
+  const flows = [...document.querySelectorAll<HTMLElement>('[data-flow]')];
+  const sized = new ResizeObserver((es) => es.forEach((e) => draw(e.target as HTMLElement)));
+  // Pulses run only while the diagram is on screen; the stylesheet stills them under reduced motion.
+  const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('flowing', e.isIntersecting)), { threshold: 0.2 });
+  flows.forEach((el) => { sized.observe(el); seen.observe(el); });
+  document.fonts.ready.then(() => flows.forEach(draw));
+</script>

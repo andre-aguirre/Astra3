@@ -1,18 +1,13 @@
 ---
-import PlatformButtons from './PlatformButtons.astro';
-import PlatformNote from './PlatformNote.astro';
+/** The close: both platforms, in full, on the accent. */
+import PlatformCard from './PlatformCard.astro';
 import { u } from '../lib/url';
 ---
-<section class="block" style="padding-top:0">
+<section class="field" aria-labelledby="h-plat">
   <div class="wrap">
-    <div class="final">
-      <h2>Run your first analysis in a few minutes.</h2>
-      <p class="lede" style="margin-top:0">Install Astra3, point it at your PyMOL, and type a PDB ID.</p>
-      <div class="hero-ctas">
-        <PlatformButtons />
-        <a class="btn btn-ghost" href={u('/docs#getting-started')}>Read the getting-started guide</a>
-      </div>
-      <PlatformNote />
-    </div>
+    <h2 id="h-plat">Download and run your first analysis in minutes.</h2>
+    <p class="lede">Install Astra3, choose PyMOL, ChimeraX or the built-in engine, and type a PDB ID.</p>
+    <div class="plats"><PlatformCard platform="macos" brief /><PlatformCard platform="windows" brief /></div>
+    <p class="note-line">Free and open source (GPL-3.0). See the <a href={u('/download')}>install steps and requirements</a> or the <a href={u('/docs#getting-started')}>getting-started guide</a>.</p>
   </div>
 </section>

@@ -1,0 +1,99 @@
+---
+/** One real run from command to report, then what each command adds. */
+import Breaks from './Breaks.astro';
+import Plate from './Plate.astro';
+import TerminiPlates from './TerminiPlates.astro';
+import { ICON } from '../lib/icons';
+import { u } from '../lib/url';
+const queue = [['1hew', 640, 428], ['4hhe', 640, 548], ['4ake', 640, 513], ['1ake', 640, 576]] as const;
+---
+<section class="block" aria-labelledby="h-show">
+  <div class="wrap">
+    <h2 class="cap-head" id="h-show">From a PDB ID to a finished report.</h2>
+
+    <div class="run">
+      <p class="cmd"><span class="prompt">Enter a PDB ID:</span><span class="nb">1ERJ -excellent</span></p>
+      <div class="run-body">
+        <Plate views={[
+          { src: 'single-1erj-front', label: 'Front', alt: 'PDB 1ERJ, the seven-bladed WD40 propeller of Tup1, rendered by Astra3 from the front' },
+          { src: 'single-1erj-back', label: 'Back', alt: 'The same structure rendered from the back' },
+        ]}><span class="key"><i style="--k:var(--n-term)"></i>N-terminus</span><span class="key"><i style="--k:#EF4B3F"></i>C-terminus</span></Plate>
+        <div class="record">
+          <div><h3>1ERJ, chain C</h3><p class="muted">Tup1 C-terminal domain, X-ray, 2.30 Å</p></div>
+          <dl class="vals">
+            <div><dt>Resolved residues</dt><dd>357</dd></div>
+            <div><dt>R-work / <span class="nb">R-free</span></dt><dd>0.228 / 0.266</dd></div>
+            <div><dt>R-free, wwPDB (DCC)</dt><dd>0.265</dd></div>
+            <div><dt>Clashscore</dt><dd>9.27</dd></div>
+            <div><dt>Ramachandran outliers</dt><dd>0.10%</dd></div>
+            <div><dt>Rotamer outliers</dt><dd>2.01%</dd></div>
+            <div class="long"><dt>Missing residues</dt><dd><Breaks>281-282, 385-388C, 432-441, 607-620, 711-713 (36)</Breaks></dd></div>
+            <div class="long"><dt>Construct</dt><dd><Breaks>P16649 389-431 not in the construct</Breaks></dd></div>
+            <div class="long"><dt>Domains</dt><dd><Breaks>Pfam WD40 ×5, CATH 2.130.10.10, SCOPe, SCOP2</Breaks></dd></div>
+          </dl>
+          <p class="warn"><Fragment set:html={ICON.warn} /><span>N-terminus window has steric clashes: Leu285, Val286, Asn289, Gln290</span></p>
+          <p class="src">Values from an Astra3 1.9.0 run on PDB 1ERJ; validation data from the wwPDB validation report.</p>
+        </div>
+      </div>
+    </div>
+    <div class="cap-2">
+      <div class="cap-txt">
+        <h3>One ID in, a full analysis out.</h3>
+        <p>Astra3 fetches the entry, removes water, colours every chain, ligand and ion, marks both termini, renders six views and writes the report and session, the same way every time.</p>
+        <a class="go" href={u('/docs#getting-started')}>Getting started <Fragment set:html={ICON.arrow} /></a>
+      </div>
+      <div class="cap-txt">
+        <h3>Reports that explain what changed, and why.</h3>
+        <p>A self-contained HTML report, a text report and a machine-readable JSON export, built from the same analysis, with CSV on request. Info icons explain each value; a Methods paragraph is ready to paste.</p>
+        <a class="go" href={u('/features#reports')}>Reports <Fragment set:html={ICON.arrow} /></a>
+      </div>
+    </div>
+
+    <div class="cap-pair">
+      <div>
+        <Plate height={790} views={[
+          { src: 'overlay-1xgd-6f7r-front', label: 'Front', alt: '1XGD (grey, reference) and 6F7R (blue) aligned by OVERLAY, front view' },
+          { src: 'overlay-1xgd-6f7r-back', label: 'Back', alt: 'The same alignment from the back' },
+        ]}><span class="key"><i style="--k:#ABABB6"></i>1XGD</span><span class="key"><i style="--k:#5FB0F5"></i>6F7R</span></Plate>
+        <div class="cap-txt">
+          <h3>Align structures on a shared reference.</h3>
+          <p>Least-squares superposition of residues paired by sequence alignment. The reference is chosen automatically (fewest bound ligands) or set by you, and the choice is recorded in the report.</p>
+          <a class="go" href={u('/features#overlay')}>OVERLAY <Fragment set:html={ICON.arrow} /></a>
+        </div>
+      </div>
+      <div>
+        <TerminiPlates />
+        <div class="cap-txt">
+          <h3>See how the ends of a chain move.</h3>
+          <p>After alignment, each N- and C-terminus is measured independently against the reference. When termini don't line up, Astra3 shows a before/after and asks. Nothing changes without approval.</p>
+          <p class="src">6F7R against 1XGD, chain A, from an Astra3 1.9.0 run.</p>
+          <a class="go" href={u('/features#termini')}>TERMINI <Fragment set:html={ICON.arrow} /></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cap-batch">
+      <div class="cap-txt">
+        <h3>Queue a list and walk away.</h3>
+        <p>IDs are normalised and deduplicated, each structure gets its own output folder, and redundant chains can be handled by a rule you set in advance, so the run never pauses for input. Cancel stops the whole queue.</p>
+        <a class="go" href={u('/features#batch')}>BATCH <Fragment set:html={ICON.arrow} /></a>
+      </div>
+      <div class="queue">
+        {queue.map(([id, w, h]) => <figure><img loading="lazy" decoding="async" src={u(`/img/show/batch-${id}.webp`)} width={w} height={h} alt={`PDB ${id.toUpperCase()} rendered by Astra3`} /><figcaption><Fragment set:html={ICON.check} />{id.toUpperCase()}</figcaption></figure>)}
+      </div>
+    </div>
+
+    <div class="cap-more">
+      <div class="cap-txt">
+        <h3>Find every entry of the same protein.</h3>
+        <p>Each experimental entry is listed with its method, resolution, ligands, mutations and coverage, and warnings before you run.</p>
+        <a class="go" href={u('/features#related')}>Related Structures <Fragment set:html={ICON.arrow} /></a>
+      </div>
+      <div class="cap-txt">
+        <h3>Inspect results without leaving the app.</h3>
+        <p>The built-in 3D viewer has per-chain, ligand and ion colour, representation and visibility controls.</p>
+        <a class="go" href={u('/features#viewer')}>3D viewer <Fragment set:html={ICON.arrow} /></a>
+      </div>
+    </div>
+  </div>
+</section>

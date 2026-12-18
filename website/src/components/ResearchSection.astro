@@ -1,34 +1,44 @@
 ---
-/** Citation block with APA / BibTeX / CFF tabs and a copy button. */
+/** Citation block: a tab per format, with the shown format to copy or download. */
+import Breaks from './Breaks.astro';
 import { CONFIG } from '../config';
-const v = CONFIG.version;
-const formats: Record<string, string> = {
-  APA: `Aguirre, A. (2026). Astra3: Structural Analysis Toolkit for PDB Rendering Automation (Version ${v}) [Computer software]. ${CONFIG.doiUrl}`,
-  BibTeX: `@software{aguirre_astra3_2026,\n  author  = {Aguirre, Andre},\n  title   = {Astra3: Structural Analysis Toolkit for PDB Rendering Automation},\n  year    = {2026},\n  version = {${v}},\n  doi     = {${CONFIG.doi}},\n  license = {GPL-3.0-or-later},\n  url     = {${CONFIG.githubUrl}}\n}`,
-  CFF: `cff-version: 1.2.0\ntitle: "Astra3: Structural Analysis Toolkit for PDB Rendering Automation"\ntype: software\nauthors:\n  - family-names: "Aguirre"\n    given-names: "Andre"\nversion: "${v}"\nrepository-code: "${CONFIG.githubUrl}"\ndoi: "${CONFIG.doi}"\nlicense: "GPL-3.0-or-later"`,
-};
-const keys = Object.keys(formats);
+import { CITATIONS } from '../lib/citation';
+import { ICON } from '../lib/icons';
+import { u } from '../lib/url';
+const keys = Object.keys(CITATIONS);
+const ext = (file: string) => file.slice(file.lastIndexOf('.'));
+const data = Object.fromEntries(keys.map((k) => { const { text, file } = CITATIONS[k]; return [k, { text, file, href: u(`/cite/${file}`), ext: ext(file) }]; }));
+const first = data.APA;
 const uid = `cite-${Math.random().toString(36).slice(2, 8)}`;
 ---
-<div class="cite" data-cite data-formats={JSON.stringify(formats)}>
-  <blockquote>Aguirre, A. (2026). <i>Astra3: Structural Analysis Toolkit for PDB Rendering Automation</i> (Version {v}) [Computer software]. <a href={CONFIG.doiUrl} target="_blank" rel="noopener" style="color:var(--accent-bright)">doi.org/{CONFIG.doi}</a></blockquote>
+<div class="cite" data-cite data-formats={JSON.stringify(data)}>
   <div class="tabs" role="tablist" aria-label="Citation format">
-    {keys.map((k, i) => <button type="button" role="tab" id={`${uid}-${i}`} aria-controls={`${uid}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-k={k}>{k}</button>)}
+    {keys.map((k, i) => <button type="button" role="tab" id={`${uid}-${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-k={k}>{k}</button>)}
   </div>
-  <pre class="mono" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-0`} tabindex="0">{formats.APA}</pre>
-  <button class="btn btn-ghost btn-sm copy" type="button">Copy citation</button>
+  <div class="cite-panels">
+    <p class="on" role="tabpanel" id={`${uid}-p0`} aria-labelledby={`${uid}-0`} tabindex="0">Aguirre, A. (2026). <i>Astra3: {CONFIG.fullName}</i> (Version {CONFIG.version}) [Computer software]. <a class="brk" href={CONFIG.doiUrl} target="_blank" rel="noopener"><Breaks>{CONFIG.doiUrl}</Breaks></a></p>
+    {keys.slice(1).map((k, i) => <pre role="tabpanel" id={`${uid}-p${i + 1}`} aria-labelledby={`${uid}-${i + 1}`} tabindex="0">{CITATIONS[k].text}</pre>)}
+  </div>
+  <div class="cite-do">
+    <button class="btn btn-ghost btn-sm" type="button" data-cite-copy><span class="copy-ic"><Fragment set:html={ICON.copy} /><Fragment set:html={ICON.check} /></span>Copy</button>
+    <a class="btn btn-ghost btn-sm" data-cite-dl href={first.href} download={first.file}><Fragment set:html={ICON.download} /><span>Download <span data-cite-ext>{first.ext}</span></span></a>
+  </div>
+  <p class="sr-only" role="status"></p>
 </div>
 <script>
+  interface Format { text: string; file: string; href: string; ext: string }
   document.querySelectorAll<HTMLElement>('[data-cite]').forEach((el) => {
-    const fmts = JSON.parse(el.dataset.formats!) as Record<string, string>;
+    const fmts = JSON.parse(el.dataset.formats!) as Record<string, Format>;
     let cur = 'APA';
-    const pre = el.querySelector('pre')!;
+    const panels = [...el.querySelectorAll<HTMLElement>('[role=tabpanel]')];
     const tabs = el.querySelectorAll<HTMLButtonElement>('[role=tab]');
+    const dl = el.querySelector<HTMLAnchorElement>('[data-cite-dl]')!;
+    const ext = el.querySelector<HTMLElement>('[data-cite-ext]')!;
     const select = (b: HTMLButtonElement, focus = false) => {
       cur = b.dataset.k!;
       tabs.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-      pre.textContent = fmts[cur];
-      pre.setAttribute('aria-labelledby', b.id);
+      panels.forEach((p) => p.classList.toggle('on', p.id === b.getAttribute('aria-controls')));
+      dl.href = fmts[cur].href; dl.download = fmts[cur].file; ext.textContent = fmts[cur].ext;
       if (focus) b.focus();
     };
     tabs.forEach((b, i) => {
@@ -41,11 +51,14 @@ const uid = `cite-${Math.random().toString(36).slice(2, 8)}`;
         e.preventDefault(); select(tabs[to], true);
       });
     });
-    const copy = el.querySelector<HTMLButtonElement>('.copy')!;
+    const copy = el.querySelector<HTMLButtonElement>('[data-cite-copy]')!;
+    const status = el.querySelector<HTMLElement>('[role=status]')!;
+    let t = 0;
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(fmts[cur]); copy.textContent = 'Copied'; }
-      catch { copy.textContent = 'Select the text to copy'; }
-      setTimeout(() => (copy.textContent = 'Copy citation'), 1800);
+      try { await navigator.clipboard.writeText(fmts[cur].text); }
+      catch { status.textContent = 'Copying was blocked. Select the citation to copy it.'; return; }
+      copy.classList.add('copied'); status.textContent = 'Copied';
+      clearTimeout(t); t = window.setTimeout(() => { copy.classList.remove('copied'); status.textContent = ''; }, 1600);
     });
   });
 </script>

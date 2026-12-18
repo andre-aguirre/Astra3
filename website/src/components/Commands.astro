@@ -1,0 +1,82 @@
+---
+/**
+ * The console, with the main commands. They type themselves out as the box
+ * scrolls into view and un-type on the way back up. Each has a copy button.
+ */
+import Breaks from './Breaks.astro';
+import { ICON } from '../lib/icons';
+const rows: [keyword: string, rest: string, note: string][] = [
+  ['', '1ABC -medium -csv', 'single structure, medium quality, with CSV'],
+  ['OVERLAY', ' 1XGD 6F7R -reference1XGD', 'align two structures, choose the reference'],
+  ['TERMINI', ' 1XGD 6F7R 4JIR', 'compare termini against a reference'],
+  ['BATCH', ' batch.txt -alwaysreduce', 'process a file of IDs, never prompt for chains'],
+];
+---
+<div class="cmds" data-console>
+  <p class="file-h">Astra3 console</p>
+  <ul>
+    {rows.map(([k, rest, note]) => (
+      <li>
+        <p class="c"># {note}</p>
+        <div class="cmd"><span class="prompt">Enter a PDB ID:</span><span class="sr-only">{k + rest}</span><code aria-hidden="true">{k && <><b>{k}</b>{' '}</>}<Breaks>{rest.trim()}</Breaks></code></div>
+        <button class="icon-btn" type="button" data-copy={k + rest} aria-label={`Copy ${k + rest}`}><span class="copy-ic"><Fragment set:html={ICON.copy} /><Fragment set:html={ICON.check} /></span></button>
+      </li>
+    ))}
+  </ul>
+  <p class="sr-only" role="status" data-copy-status></p>
+</div>
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    let t = 0;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy!); }
+      catch { status.textContent = 'Copying was blocked. Select the command to copy it.'; return; }
+      b.classList.add('copied'); status.textContent = 'Copied';
+      clearTimeout(t); t = window.setTimeout(() => { b.classList.remove('copied'); status.textContent = ''; }, 1600);
+    });
+  });
+
+  const box = document.querySelector<HTMLElement>('[data-console]')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Every character keeps its place and is only hidden, so no line moves as it is typed.
+    const lines = [...box.querySelectorAll<HTMLElement>('code')];
+    const chars: { el: HTMLElement; row: number }[] = [];
+    lines.forEach((code, row) => {
+      const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walk.nextNode()) texts.push(walk.currentNode as Text);
+      for (const t of texts) {
+        if (!t.data.trim()) continue;
+        t.replaceWith(...[...t.data].map((ch) => { const el = document.createElement('span'); el.textContent = ch; chars.push({ el, row }); return el; }));
+      }
+    });
+    const caret = document.createElement('i');
+    caret.className = 'caret';
+    let shown = -1;
+    const render = (n: number) => {
+      if (n === shown) return;
+      shown = n;
+      chars.forEach((c, i) => c.el.classList.toggle('u', i >= n));
+      const at = chars[n];
+      const row = at?.row ?? lines.length - 1;
+      lines.forEach((code, i) => code.closest('li')!.classList.toggle('wait', i > row));
+      if (at) at.el.before(caret); else lines[row].append(caret);
+    };
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = box.getBoundingClientRect();
+      // Positions are of the box's middle. Typing starts once the whole box is in view and ends as
+      // its bottom passes the middle of the window, or, for a tall box, before it leaves the top.
+      const half = r.height / 2;
+      const end = Math.max(innerHeight * 0.5 - half, Math.min(half + 88, innerHeight - half));
+      const start = Math.max(innerHeight - half - 60, end + innerHeight * 0.4);
+      const p = (start - (r.top + r.height / 2)) / (start - end);
+      render(Math.round(Math.min(1, Math.max(0, p)) * chars.length));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

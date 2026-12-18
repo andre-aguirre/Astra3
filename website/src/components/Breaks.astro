@@ -1,0 +1,10 @@
+---
+/**
+ * Text that has to wrap somewhere sensible: a path or list breaks after a
+ * separator, never inside a name or at the hyphen of a flag.
+ */
+const text = (await Astro.slots.render('default')).trim();
+const parts = text.match(/(?:https?:\/\/|[~…][/\\])?[^/\\,_\s]*[/\\,_\s]+|[^/\\,_\s]+/g) ?? [];
+---
+{/* No break after the last part: with text-wrap:pretty, a trailing <wbr> crashes Chromium's layout at some widths. */}
+{parts.map((p, i) => <Fragment><span class="nb" set:html={p.trimEnd()} />{i < parts.length - 1 && (/\s$/.test(p) ? ' ' : <wbr />)}</Fragment>)}

@@ -1,31 +1,29 @@
 ---
 import PlatformButtons from './PlatformButtons.astro';
 import { CONFIG, windowsAvailable } from '../config';
-import { u } from '../lib/url';
+import Breaks from './Breaks.astro';
+import { ICON } from '../lib/icons';
+import { STRUCTURES } from '../lib/hero3d.js';
 ---
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1>Introducing, <em>Astra3.</em></h1>
-        <p class="lede">Astra3 is a desktop app that compares protein structures, draws them, and writes up what it measured. <span class="hide-phone">Point it at a PDB ID or a local file; it drives PyMOL or ChimeraX, renders the images, and writes a report you can trace back to the coordinates.</span></p>
-        <div class="hero-ctas">
-          <PlatformButtons />
-        </div>
-        <div class="hero-meta">
-          <span>v{CONFIG.version}</span>
-          <span class="hide-phone">{windowsAvailable ? 'macOS 12+ · Windows 10/11' : 'macOS 12+ · Intel and Apple Silicon'}</span>
-          <span>Uses PyMOL or ChimeraX</span>
-          <span class="hide-wide"><a href={u('/download')}>All downloads →</a></span>
-        </div>
+  <div class="hero-copy">
+    <h1>Introducing <em>Astra3.</em></h1>
+    <p class="lede">Astra3 is a desktop app that compares protein structures, draws them, and writes up what it measured. Point it at a PDB ID or a local file; it drives PyMOL, ChimeraX or its own built-in engine, renders the images, and writes a report you can trace back to the coordinates.</p>
+    <PlatformButtons />
+    <p class="hero-meta">Version {CONFIG.version} for {windowsAvailable ? 'macOS 12 or later and Windows 10 or 11' : 'macOS 12 or later, Intel and Apple Silicon'}. Free and open source.</p>
+  </div>
+  <div class="hero-plate" id="heroPlate">
+    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <div class="mol" aria-hidden="true">
+      <div id="molView" class="mol-view"></div>
+      <canvas id="molCanvas" hidden></canvas>
+    </div>
+    <p class="hero-key"><span class="key"><i style="--k:var(--n-term)"></i>N-terminus</span><span class="key"><i style="--k:#EF4B3F"></i>C-terminus</span></p>
+    <div class="hero-ctl" id="molCtl">
+      <div class="mol-pick" role="group" aria-label="Structure shown">
+        {STRUCTURES.map((s, i) => <button type="button" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{s.id}</b><span><Breaks>{s.name}</Breaks></span></button>)}
       </div>
-      <div class="mol" aria-hidden="true">
-        <div id="molView" class="mol-view"></div>
-        <canvas id="molCanvas" hidden></canvas>
-        <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-        <span class="tick t1">CARTOON</span><span class="tick t2" id="molLabel">PDB 1ERJ · TUP1 WD40 DOMAIN</span>
-        <span class="tick t3" id="molCount">01 / 03</span><span class="tick t4">N <b class="dot-n">●</b> → C <b class="dot-c">●</b></span>
-      </div>
+      <button class="icon-btn" id="molPlay" type="button" aria-label="Pause rotation"><span data-ic="pause" style="display:contents"><Fragment set:html={ICON.pause} /></span><span data-ic="play" hidden><Fragment set:html={ICON.play} /></span></button>
     </div>
   </div>
 </section>
@@ -35,15 +33,23 @@ import { u } from '../lib/url';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const view = document.getElementById('molView')!;
   const canvas = document.getElementById('molCanvas') as HTMLCanvasElement;
-  const label = document.getElementById('molLabel')!;
-  const count = document.getElementById('molCount')!;
+  const ctl = document.getElementById('molCtl')!;
+  const picks = [...ctl.querySelectorAll<HTMLButtonElement>('[data-i]')];
+  const play = document.getElementById('molPlay')!;
   // The 3D cartoon loads once the page is idle; without WebGL, or when the
-  // visitor has asked their browser to save data, the Cα trace of the same
+  // visitor has asked their browser to save data, the Cα trace of the first
   // structure is drawn instead (a few KB rather than the viewer library).
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const onShow = (i: number) => picks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+  const onPlay = (on: boolean) => {
+    play.setAttribute('aria-label', on ? 'Pause rotation' : 'Rotate the structure');
+    play.querySelectorAll<HTMLElement>('[data-ic]').forEach((s) => { const show = (s.dataset.ic === 'pause') === on; s.hidden = !show; s.style.display = show ? 'contents' : ''; });
+  };
   const start = async () => {
-    const ok = !saveData && await initHero3D(view, label, count, import.meta.env.BASE_URL.replace(/\/?$/, '/'), reduce);
-    if (!ok) { view.hidden = true; canvas.hidden = false; count.textContent = 'Cα TRACE'; initMolecule(canvas, document.createElement('span'), reduce); }
+    const hero = saveData ? null : await initHero3D(view, { base: import.meta.env.BASE_URL.replace(/\/?$/, '/'), playing: !reduce, onShow, onPlay });
+    if (!hero) { view.hidden = true; ctl.hidden = true; canvas.hidden = false; initMolecule(canvas, reduce); return; }
+    picks.forEach((b) => b.addEventListener('click', () => hero.select(+b.dataset.i!)));
+    play.addEventListener('click', () => hero.toggle());
   };
   ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300);
 </script>

@@ -1,0 +1,67 @@
+---
+/**
+ * The app itself: one screenshot at reading size, the others a click away.
+ * On narrow screens the same figures become a swipeable row. Each opens at
+ * full size in a lightbox. The demo video leads once CONFIG.demoVideoUrl is set.
+ */
+import { CONFIG } from '../config';
+import { u } from '../lib/url';
+const shots = CONFIG.screenshots;
+---
+<section class="block" aria-labelledby="h-see">
+  <div class="wrap">
+    <h2 class="views-head" id="h-see">What it looks like.</h2>
+    {CONFIG.demoVideoUrl && <iframe class="shot demo" src={CONFIG.demoVideoUrl} title="Astra3 demo" allow="fullscreen" loading="lazy"></iframe>}
+    <div class="views" data-app-views>
+      <div class="views-tabs" role="tablist" aria-label="App screens" aria-orientation="vertical">
+        {shots.map((s, i) => <button type="button" role="tab" id={`vt-${s.file}`} aria-controls={`vp-${s.file}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.name}</button>)}
+      </div>
+      <div class="views-stage">
+        {shots.map((s, i) => (
+          <figure class:list={['view', i === 0 && 'on']} role="tabpanel" id={`vp-${s.file}`} aria-labelledby={`vt-${s.file}`}>
+            <button type="button" aria-label={`Enlarge: ${s.name}`} data-full={u(`/img/${s.file}-1600.webp`)} data-cap={s.caption}>
+              <img loading="lazy" decoding="async" src={u(`/img/${s.file}-1600.webp`)} srcset={`${u(`/img/${s.file}-800.webp`)} 800w, ${u(`/img/${s.file}-1600.webp`)} 1600w`} sizes="(max-width:860px) 86vw, 1016px" width="1600" height="1000" alt={s.caption} style={s.pos ? `--pos:${s.pos}` : undefined} />
+            </button>
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot">
+  <div class="lb-scroll" id="lbScroll"></div>
+  <div class="lb-bar"><p id="lbCap"></p><button class="btn btn-ghost btn-sm" id="lbClose" type="button">Close</button></div>
+</dialog>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-app-views]')!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const views = [...root.querySelectorAll<HTMLElement>('.view')];
+  const select = (i: number, keyboard = false) => {
+    // Arrow keys switch at once; a click gets the short cross-fade.
+    root.toggleAttribute('data-instant', keyboard);
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    views.forEach((v, j) => v.classList.toggle('on', i === j));
+    if (keyboard) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const n = tabs.length;
+      const to = e.key === 'ArrowDown' ? (i + 1) % n : e.key === 'ArrowUp' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault(); select(to, true);
+    });
+  });
+
+  const d = document.getElementById('lightbox') as HTMLDialogElement;
+  const cap = document.getElementById('lbCap')!;
+  root.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((b) => b.addEventListener('click', () => {
+    const img = new Image();
+    img.src = b.dataset.full!; img.alt = b.dataset.cap!;
+    document.getElementById('lbScroll')!.replaceChildren(img);
+    cap.textContent = b.dataset.cap!; d.showModal();
+  }));
+  document.getElementById('lbClose')!.addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+</script>

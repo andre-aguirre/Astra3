@@ -1,4 +1,5 @@
 ---
+import Breaks from '../components/Breaks.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { u } from '../lib/url';
 import { CONFIG, windowsAvailable, platformNames } from '../config';
@@ -6,13 +7,13 @@ import DocumentationLayout from '../components/DocumentationLayout.astro';
 const sections = [{"id": "getting-started", "group": "Start", "title": "Getting started"}, {"id": "installation", "group": "Start", "title": "Installation"}, {"id": "importing", "group": "Start", "title": "Importing structures"}, {"id": "single", "group": "Commands", "title": "Single-structure analysis"}, {"id": "overlay", "group": "Commands", "title": "OVERLAY"}, {"id": "termini", "group": "Commands", "title": "TERMINI"}, {"id": "batch", "group": "Commands", "title": "BATCH"}, {"id": "related", "group": "Commands", "title": "Related Structures"}, {"id": "reports", "group": "Output", "title": "Reports"}, {"id": "formats", "group": "Output", "title": "PDB and mmCIF"}, {"id": "exports", "group": "Output", "title": "CSV and JSON"}, {"id": "troubleshooting", "group": "Help", "title": "Troubleshooting"}, {"id": "limitations", "group": "Help", "title": "Limitations"}, {"id": "faq", "group": "Help", "title": "FAQ"}];
 ---
 <BaseLayout title="Documentation · Astra3" description="Astra3 documentation: installation, PyMOL setup, importing structures, OVERLAY, TERMINI, BATCH, reports, exports, troubleshooting and FAQ." current="docs">
-<header class="page-head"><div class="wrap"><p class="eyebrow">Documentation</p><h1>Astra3 documentation</h1><p class="lede">For Astra3 {CONFIG.version} on {platformNames}. The same commands work from the interface and the built-in console.</p></div></header>
+<header class="page-head mid"><div class="wrap"><h1>Astra3 documentation</h1><p class="lede">For Astra3 {CONFIG.version} on {platformNames}. The same commands work from the interface and the built-in console.</p></div></header>
 <DocumentationLayout sections={sections}>
 <section id="getting-started" data-group="Start">
           <h2>Getting started</h2>
           <p>Astra3 runs as an interactive prompt behind its interface: <code>Enter a PDB ID:</code>. Everything on the Home, Single Structure, Overlay, Termini and Batch pages sends the same commands you can type into the console, and both produce identical output.</p>
           <ol>
-            <li>Install Astra3 and connect PyMOL (see <a href={u('/docs#installation')} style="color:var(--accent-bright)">Installation</a>).</li>
+            <li>Install Astra3 and connect PyMOL (see <a href={u('/docs#installation')}>Installation</a>).</li>
             <li>Type a PDB ID such as <code>1HEW</code> and press Enter, or use Fetch by ID on the Home page.</li>
             <li>Open the output folder, the HTML report, or the 3D viewer when the run completes.</li>
           </ol>
@@ -21,21 +22,21 @@ const sections = [{"id": "getting-started", "group": "Start", "title": "Getting 
         <section id="installation" data-group="Start">
           <h2>Installation</h2>
           <h3>macOS</h3>
-          <p><strong>Requirements:</strong> macOS 12 Monterey or later, Intel or Apple Silicon, and PyMOL or ChimeraX installed separately, or neither (the built-in Astra3 Engine, a test build). PyMOL must be built on Python 3.7 or newer, as current releases are. Download the <code>.dmg</code> from <a href={CONFIG.latestReleaseUrl} target="_blank" rel="noopener" style="color:var(--accent-bright)">GitHub Releases</a> and drag Astra3 into Applications.</p>
+          <p><strong>Requirements:</strong> macOS 12 Monterey or later, Intel or Apple Silicon, and PyMOL or ChimeraX installed separately, or neither if you use the built-in Astra3 Engine. PyMOL must be built on Python 3.7 or newer, as current releases are. Download the <code>.dmg</code> from <a href={CONFIG.latestReleaseUrl} target="_blank" rel="noopener">GitHub Releases</a> and drag Astra3 into Applications.</p>
           <p>On first launch Astra3 looks for PyMOL in <code>/Applications/PyMOL.app</code>, <code>~/Applications</code>, Homebrew and conda/pip installs. It verifies a candidate by briefly launching it and watching for PyMOL's startup output, and shows "PyMOL location verified" when it passes.</p>
           <div class="tw"><table class="t"><thead><tr><th>What</th><th>Location on macOS</th></tr></thead><tbody>
-            <tr><td>Analysis output</td><td><code>~/Documents/Astra3/Protein_outputs/</code> (configurable)</td></tr>
-            <tr><td>Saved settings</td><td><code>~/Library/Application Support/Astra3/tools/</code></td></tr>
-            <tr><td>Diagnostic log</td><td><code>…/tools/pymol-diagnostic.log</code></td></tr>
+            <tr><td>Analysis output</td><td><code class="brk"><Breaks>~/Documents/Astra3/Protein_outputs/</Breaks></code> (configurable)</td></tr>
+            <tr><td>Saved settings</td><td><code class="brk"><Breaks>~/Library/Application Support/Astra3/tools/</Breaks></code></td></tr>
+            <tr><td>Diagnostic log</td><td><code class="brk"><Breaks>…/tools/pymol-diagnostic.log</Breaks></code></td></tr>
           </tbody></table></div>
           {windowsAvailable && (<>
           <h3>Windows</h3>
-          <p><strong>Requirements:</strong> {CONFIG.platforms.windows.requirements}, and PyMOL or ChimeraX installed separately, or neither (the built-in Astra3 Engine, a test build). PyMOL must be built on Python 3.7 or newer, as current releases are. Install Astra3 from the <a href={CONFIG.platforms.windows.url!} target="_blank" rel="noopener" style="color:var(--accent-bright)">Microsoft Store</a>, which also delivers its updates.</p>
-          <p>On first launch Astra3 looks for PyMOL in its usual locations, such as <code>%LOCALAPPDATA%\Schrodinger\PyMOL2\PyMOLWin.exe</code>, and checks that it belongs to a PyMOL installation whose Python is new enough. PyMOL, also found in conda installs and environments, runs hidden; its window only opens when you choose Open Session on a finished run.</p>
+          <p><strong>Requirements:</strong> {CONFIG.platforms.windows.requirements}, and PyMOL or ChimeraX installed separately, or neither if you use the built-in Astra3 Engine. PyMOL must be built on Python 3.7 or newer, as current releases are. Install Astra3 from the <a href={CONFIG.platforms.windows.url!} target="_blank" rel="noopener">Microsoft Store</a>, which also delivers its updates.</p>
+          <p>On first launch Astra3 looks for PyMOL in its usual locations, such as <code class="brk"><Breaks>%LOCALAPPDATA%\Schrodinger\PyMOL2\PyMOLWin.exe</Breaks></code>, and checks that it belongs to a PyMOL installation whose Python is new enough. PyMOL, also found in conda installs and environments, runs hidden; its window only opens when you choose Open Session on a finished run.</p>
           <div class="tw"><table class="t"><thead><tr><th>What</th><th>Location on Windows</th></tr></thead><tbody>
-            <tr><td>Analysis output</td><td><code>%USERPROFILE%\Astra3\Protein_outputs\</code> (configurable)</td></tr>
-            <tr><td>Saved settings</td><td><code>%USERPROFILE%\Astra3\config\</code></td></tr>
-            <tr><td>Diagnostic log</td><td><code>…\config\pymol-diagnostic.log</code></td></tr>
+            <tr><td>Analysis output</td><td><code class="brk"><Breaks>%USERPROFILE%\Astra3\Protein_outputs\</Breaks></code> (configurable)</td></tr>
+            <tr><td>Saved settings</td><td><code class="brk"><Breaks>%USERPROFILE%\Astra3\config\</Breaks></code></td></tr>
+            <tr><td>Diagnostic log</td><td><code class="brk"><Breaks>…\config\pymol-diagnostic.log</Breaks></code></td></tr>
           </tbody></table></div>
           </>)}
         </section>
@@ -89,7 +90,7 @@ BATCH batch.txt -alwaysreduce</code></pre>
           <div class="tw"><table class="t"><thead><tr><th>Flag</th><th>Effect</th></tr></thead><tbody>
             <tr><td><code>-alwaysreduce</code></td><td>Always keep one chain; never prompt</td></tr>
             <tr><td><code>-keephomomers</code></td><td>Never reduce; keep every chain</td></tr>
-            <tr><td><code>-reducepriority:&lt;order&gt;</code></td><td>Order of <code>missing</code>, <code>leastligands</code>/<code>mostligands</code>, <code>chainA</code>. Default <code>missing,leastligands,chainA</code>; ties end alphabetically.</td></tr>
+            <tr><td><code>-reducepriority:&lt;order&gt;</code></td><td>Order of <code>missing</code>, <code>leastligands</code>/<wbr /><code>mostligands</code>, <code>chainA</code>. Default <code class="brk"><Breaks>missing,leastligands,chainA</Breaks></code>; ties end alphabetically.</td></tr>
           </tbody></table></div>
         </section>
         <section id="related" data-group="Commands">
@@ -126,9 +127,9 @@ BATCH batch.txt -alwaysreduce</code></pre>
         <section id="troubleshooting" data-group="Help">
           <h2>Troubleshooting</h2>
           <h3>"This file does not appear to be a valid PyMOL executable."</h3>
-          <p>You selected something other than PyMOL. Choose PyMOL's own application; the common locations are <code>/Applications/PyMOL.app/Contents/MacOS/PyMOL</code> on macOS and <code>%LOCALAPPDATA%\Schrodinger\PyMOL2\PyMOLWin.exe</code> on Windows.</p>
+          <p>You selected something other than PyMOL. Choose PyMOL's own application; the common locations are <code class="brk"><Breaks>/Applications/PyMOL.app/Contents/MacOS/PyMOL</Breaks></code> on macOS and <code class="brk"><Breaks>%LOCALAPPDATA%\Schrodinger\PyMOL2\PyMOLWin.exe</Breaks></code> on Windows.</p>
           <h3>"… is built for Intel Macs" (Apple Silicon)</h3>
-          <p>That PyMOL is an Intel build. Install a Universal or Apple Silicon version of PyMOL. On macOS 27 and earlier, installing Rosetta with <code>softwareupdate --install-rosetta</code> in Terminal also works; macOS 28 and later will not provide Rosetta for apps. While an Intel PyMOL runs through Rosetta, the Console says so when PyMOL starts.</p>
+          <p>That PyMOL is an Intel build. Install a Universal or Apple Silicon version of PyMOL. On macOS 27 and earlier, installing Rosetta with <code class="brk"><Breaks>softwareupdate --install-rosetta</Breaks></code> in Terminal also works; macOS 28 and later will not provide Rosetta for apps. While an Intel PyMOL runs through Rosetta, the Console says so when PyMOL starts.</p>
           <h3>"PyMOL could not be found."</h3>
           <p>PyMOL was moved, renamed or removed. The setup dialog reopens; browse to the new location. Changing a configured path restarts Astra3 so it applies everywhere.</p>
           <h3>Analyses fail when saving</h3>
@@ -148,13 +149,15 @@ BATCH batch.txt -alwaysreduce</code></pre>
             <li>Fetching by PDB ID needs internet access; offline use works through IMPORT.</li>
           </ul>
         </section>
-        <section id="faq" data-group="Help" class="faq">
+        <section id="faq" data-group="Help">
           <h2>FAQ</h2>
+          <div class="disc">
           <details><summary>Does Astra3 replace PyMOL?</summary><p>No. It runs its analysis through your own PyMOL or ChimeraX, or the built-in Astra3 Engine, and saves a normal session you can keep working in.</p></details>
           <details><summary>Do I need Incentive PyMOL?</summary><p>No. Open-source and Incentive PyMOL both work; nothing requires an Incentive-only feature. The report footer records which one produced it, where that can be determined.</p></details>
           <details><summary>Does it run on Intel Macs or Windows?</summary><p>The macOS build is universal and runs natively on Intel and Apple Silicon, on macOS 12 Monterey and later. {windowsAvailable ? 'On Windows, Astra3 runs on 64-bit Windows 10 and Windows 11 and is installed from the Microsoft Store.' : 'A Windows version is in Microsoft Store certification and is not available yet.'}</p></details>
-          <details><summary>Does Astra3 send my data anywhere?</summary><p>It contacts only the RCSB Protein Data Bank to download and annotate public structures you ask for. Imported files, results and settings stay on your computer. See the <a href={u('/privacy')} style="color:var(--accent-bright)">privacy policy</a>.</p></details>
-          <details><summary>How do I cite Astra3?</summary><p>See <a href={u('/research')} style="color:var(--accent-bright)">Research &amp; citation</a>, or use the Methods paragraph at the end of every report.</p></details>
+          <details><summary>Does Astra3 send my data anywhere?</summary><p>It contacts only the RCSB Protein Data Bank to download and annotate public structures you ask for. Imported files, results and settings stay on your computer. See the <a href={u('/privacy')}>privacy policy</a>.</p></details>
+          <details><summary>How do I cite Astra3?</summary><p>See <a href={u('/research')}>Research &amp; citation</a>, or use the Methods paragraph at the end of every report.</p></details>
+          </div>
         </section>
 </DocumentationLayout>
 </BaseLayout>

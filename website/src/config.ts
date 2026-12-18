@@ -18,6 +18,9 @@ export interface Release {
   items: [title: string, detail: string][];
 }
 
+/** `name` follows the app's sidebar; `pos` is the corner kept when the image is cropped. */
+export interface Screenshot { file: string; name: string; caption: string; pos?: string }
+
 const githubUrl = 'https://github.com/andre-aguirre/Astra3';
 /** Zenodo concept DOI: always resolves to the newest archived release. */
 const doi = '10.5281/zenodo.22928159';
@@ -94,7 +97,7 @@ export const CONFIG = {
       version: '2.0.1',
       date: '2026-10-31',
       items: [
-        ['Astra3 Engine (test build)', 'a third engine that is part of Astra3, for computers without PyMOL or ChimeraX. It runs the same analysis and saves a PyMOL .pse and a ChimeraX .cxc.'],
+        ['Astra3 Engine (built-in)', 'a third engine that is part of Astra3, for computers without PyMOL or ChimeraX. It runs the same analysis and saves a PyMOL .pse and a ChimeraX .cxc.'],
         ['ChimeraX', 'Astra3 runs with UCSF ChimeraX as well as PyMOL, and their measurements agree to within rounding. The top bar shows the engine in use and switches between them.'],
         ['Measurements', 'superposition (Kabsch least squares) and surface area (Shrake-Rupley) are computed by Astra3, so they no longer depend on the engine. Surface-area values can differ by a few Å² from earlier versions.'],
         ['Residue pairing', 'chains are aligned through their full sequences, unobserved residues included, as ChimeraX’s matchmaker does. Superposition and terminus values change where two structures have different gaps.'],
@@ -192,15 +195,15 @@ export const CONFIG = {
   ] satisfies Release[],
 
   screenshots: [
-    ['home', 'Astra3’s home screen: fetch a structure by ID, run OVERLAY or TERMINI comparisons, process a batch, or import a local file.'],
-    ['analysis-complete', 'A single-structure analysis finishing: PyMOL runs in the background while Astra3 streams live console output and saves the report, session, and six images.'],
-    ['viewer-3d', 'An interactive 3D viewer built into Astra3, with chain visibility, representation styles, and camera controls.'],
-    ['report-summary', 'The HTML report explains what changed and why, down to displacement, rotation, and burial at each terminus.'],
-    ['report-images', 'Ray-traced views from six angles are generated automatically for every analysis and organized for easy review.'],
-    ['batch', 'Batch mode processes a whole queue of structures unattended, with the same reports and images for each one.'],
-    ['termini-question', 'Astra3 asks before making a change, like trimming a misaligned terminus, and describes exactly why.'],
-    ['summary-tab', 'A visual summary of every recent analysis, so you can jump back into any report, session, or output folder.'],
-  ] as [string, string][],
+    { file: 'home', name: 'Home', caption: 'Astra3’s home screen: fetch a structure by ID, run OVERLAY or TERMINI comparisons, process a batch, or import a local file.' },
+    { file: 'analysis-complete', name: 'Single structure', caption: 'A single-structure analysis finishing: PyMOL runs in the background while Astra3 streams live console output and saves the report, session, and six images.' },
+    { file: 'viewer-3d', name: '3D viewer', caption: 'An interactive 3D viewer built into Astra3, with chain visibility, representation styles, and camera controls.' },
+    { file: 'report-summary', name: 'Report', caption: 'The HTML report explains what changed and why, down to displacement, rotation, and burial at each terminus.' },
+    { file: 'report-images', name: 'Report images', caption: 'Ray-traced views from six angles are generated automatically for every analysis and organized for easy review.' },
+    { file: 'batch', name: 'Batch', caption: 'Batch mode processes a whole queue of structures unattended, with the same reports and images for each one.' },
+    { file: 'termini-question', name: 'Termini', caption: 'Astra3 asks before making a change, like trimming a misaligned terminus, and describes exactly why.', pos: '100% 0' },
+    { file: 'summary-tab', name: 'Summary', caption: 'A visual summary of every recent analysis, so you can jump back into any report, session, or output folder.' },
+  ] as Screenshot[],
 } as const;
 
 export const macDownloadUrl = CONFIG.platforms.macos.url ?? CONFIG.latestReleaseUrl;
