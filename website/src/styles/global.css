@@ -672,6 +672,18 @@ table.t td + td{color:var(--text-1)}
 .chart .t1{fill:var(--text-1);font-size:13px}
 .chart .t2{fill:var(--text-2);font-size:12.5px}
 .guide :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+.guide details.run{margin:10px 0 0;padding:0;border:0;border-radius:0;background:none;font-size:14.5px;color:var(--text-1)}
+.guide .run summary{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;font-size:13.5px;font-weight:400;color:var(--text-2);cursor:pointer;list-style:none}
+.run summary::-webkit-details-marker{display:none}
+.guide .run summary::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg);transition:transform 180ms var(--ease-out)}
+.guide .run[open] summary::before{transform:translateY(-1px) rotate(45deg)}
+.run-box{padding:14px 16px 16px;border:1px solid var(--line-0);border-radius:var(--r-lg);background:var(--bg-1)}
+.guide .run-box p{margin:0;font-size:inherit;max-width:none}
+.run-item{margin-top:14px}
+.run-cmd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:0 2px 0 14px;border:1px solid var(--line-0);border-radius:var(--r-md);background:var(--bg-0)}
+.guide .run-cmd code{padding:8px 0;border:0;background:none;color:var(--text-0)}
+.run-cmd span{white-space:nowrap}
+@media(hover:hover){.guide .run summary:hover{color:var(--text-0)}}
 .guide blockquote{margin:18px 0;padding:4px 22px;border-left:2px solid var(--accent)}
 .refs{font-size:15px}
 .doc .refs a{overflow-wrap:anywhere}
@@ -691,6 +703,6 @@ table.t td + td{color:var(--text-1)}
   .flow .pulse{display:none}
   @view-transition{navigation:none}
   .btn:active,.icon-btn:active,.seg button:active,.mol-pick button:active{transform:none}
-  .go svg,.mobile-menu,.mobile-menu.open,dialog.lightbox,dialog.lightbox[open],.copy-ic svg,.disc summary::after,.docnav-m summary::after,.menu-btn path{transition-property:opacity,visibility}
+  .go svg,.mobile-menu,.mobile-menu.open,dialog.lightbox,dialog.lightbox[open],.copy-ic svg,.disc summary::after,.run summary::before,.docnav-m summary::after,.menu-btn path{transition-property:opacity,visibility}
   .mobile-menu,dialog.lightbox{transform:none}
 }

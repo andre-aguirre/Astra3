@@ -1,0 +1,26 @@
+---
+/** Folded at the end of a guide's worked example: the Astra3 commands behind its numbers, each with the table or figure it belongs to, where to find the result, and a copy button. */
+import { ICON } from '../lib/icons';
+interface Props { items: [label: string, cmd: string, note: string][] }
+const { items } = Astro.props;
+---
+<details class="run">
+  <summary>Astra3 commands</summary>
+  <div class="run-box">
+    <p>Open the Advanced Console in Astra3, paste a command and press Return.</p>
+    {items.map(([label, cmd, note]) => <div class="run-item"><p><b>{label}.</b> <Fragment set:html={note} /></p><div class="run-cmd"><code>{cmd.split(' ').map((w, i) => <>{i > 0 && ' '}<span>{w}</span></>)}</code><button class="icon-btn" type="button" data-run={cmd} aria-label={`Copy ${cmd}`}><span class="copy-ic"><Fragment set:html={ICON.copy} /><Fragment set:html={ICON.check} /></span></button></div></div>)}
+  </div>
+  <p class="sr-only" role="status"></p>
+</details>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-run]').forEach((b) => {
+    const status = b.closest('details')!.querySelector<HTMLElement>('[role="status"]')!;
+    let t = 0;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.run!); }
+      catch { status.textContent = 'Copying was blocked. Select the command to copy it.'; return; }
+      b.classList.add('copied'); status.textContent = 'Copied';
+      clearTimeout(t); t = window.setTimeout(() => { b.classList.remove('copied'); status.textContent = ''; }, 1600);
+    });
+  });
+</script>

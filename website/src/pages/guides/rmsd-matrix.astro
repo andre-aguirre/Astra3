@@ -1,5 +1,6 @@
 ---
 import GuideLayout from '../../layouts/GuideLayout.astro';
+import Run from '../../components/Run.astro';
 import Fig from '../../components/Fig.astro';
 import XYChart from '../../components/XYChart.astro';
 import adk from '../../lib/adk.json';
@@ -62,6 +63,10 @@ const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
       head={['Region', 'Mean distance, outliers rejected', 'Mean distance, all fitted']} rows={[['1 to 29', '1.3 Å', '3.5 Å'], ['30 to 59 (AMP-binding)', '10.1 Å', '10.2 Å'], ['60 to 121', '1.8 Å', '3.3 Å'], ['122 to 159 (lid)', '15.2 Å', '11.2 Å'], ['160 to 214', '1.6 Å', '3.7 Å']]}>How far each residue of 1AKE sits from its partner in 4AKE. With outliers rejected (purple), the core lies flat and the two moving domains stand out. With everything fitted (gold), the error is spread across the whole protein, including the parts that barely moved.</XYChart>
     <p>Rejection is therefore a sensible default, provided that it is stated. It gives the better <em>superposition</em>, because the stable core lines up and the motion becomes visible. It also gives the more flattering <em>number</em>, because the motion has been left out of it. Global RMSD is dominated by the largest deviations, a weakness that has been described in detail [@kufareva2012].</p>
     <p>So report both or, my preference, report one and say how many pairs it covers. “1.67 Å over 140 of 214 residues” is perfectly fine. “1.67 Å” on its own is a press release.</p>
+    <Run items={[
+      ['Figure 1 and Table 2', 'OVERLAY 1AKE 4AKE 1ANK 2ECK -alwaysreduce -csv', 'The matrix appears in the report and is saved as <code>Pairwise_RMSD_Matrix.csv</code>. The picture is the front view of the aligned overlay; the labels and arrows were added afterwards.'],
+      ['Table 3', 'OVERLAY 1AKE 4AKE -alwaysreduce', 'Run it once with each engine, which you choose under Settings, Analysis engine. The RMSD is in the report.'],
+    ]} />
   </section>
 
   <section id="pymol">
