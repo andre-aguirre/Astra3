@@ -6,7 +6,7 @@ import Run from '../../components/Run.astro';
   <div class="answer"><p><strong>Short answer.</strong> State the PDB IDs and chains, which atoms were compared, how residues were paired, the program and its version, whether outliers were rejected, and how many pairs the final RMSD covers. If any of these is missing, a careful reader can follow your description exactly and obtain a different number.</p></div>
 
   <section id="problem">
-    <h2>One pair of structures, four correct answers</h2>
+    <h2>Why the short version is not enough</h2>
     <p>“Structures were aligned in PyMOL” is a familiar sentence. Here is what it leaves open, using two structures of adenylate kinase, 1AKE (closed) and 4AKE (open), chain A of each.</p>
     <div class="tw"><table class="t"><thead><tr><th>What was done</th><th>Pairs in the RMSD</th><th>RMSD</th></tr></thead><tbody>
       <tr><td>All Cα atoms, nothing rejected</td><td>214 of 214</td><td>7.13 Å</td></tr>
@@ -35,7 +35,7 @@ import Run from '../../components/Run.astro';
   <section id="example">
     <h2>An example to adapt</h2>
     <blockquote>
-      <p>Chain A of <i>E. coli</i> adenylate kinase in its ligand-bound (PDB ID 1AKE, 2.0 Å) and ligand-free (4AKE, 2.2 Å) forms was superposed in PyMOL 3.1.6.1 with the <code>align</code> command, using Cα atoms and 4AKE as the reference. With outliers rejected (five cycles, cutoff 2.0 × RMSD), the RMSD was 1.67 Å over 140 of 214 residues. Without rejection it was 7.13 Å over all 214, the difference arising from movement of the lid and AMP-binding domains.</p>
+      <p>Chain A of <i>E. coli</i> adenylate kinase in its ligand-bound (PDB ID 1AKE, 2.0 Å) and ligand-free (4AKE, 2.2 Å) forms was superposed in PyMOL 3.1.6.1 with the <code>align</code> command, using Cα atoms and 4AKE as the reference. The files were retrieved in mmCIF format on 19 December 2026, and residues were paired by sequence alignment (BLOSUM62). With outliers rejected (five cycles, cutoff 2.0 × RMSD), the RMSD was 1.67 Å over 140 of 214 residues. Without rejection it was 7.13 Å over all 214, the difference arising from movement of the lid and AMP-binding domains.</p>
     </blockquote>
     <p>It is not necessarily an exhilarating paragraph to read, and it is not supposed to be. It contains every setting needed to repeat the calculation, which is what scientists crave nowadays. Cite the entries by their primary papers where you can, here [@muller1992,muller1996], and cite the software as you would any other source [@smith2016]. ChimeraX, for example, asks for its current paper [@meng2023].</p>
     <Run items={[
@@ -47,7 +47,7 @@ import Run from '../../components/Run.astro';
   <section id="why">
     <h2>Why this is worth an extra paragraph</h2>
     <p>In a survey of 1,576 researchers, more than 70% had tried and failed to reproduce another scientist’s experiments, and more than half had failed to reproduce their own [@baker2016]. The second number is the one to keep in mind while writing. The stranger who needs your methods section in two years is often you.</p>
-    <p>Structural biology has its own cautionary tale. In 2006 a group retracted five papers on membrane transporters after finding that an in-house program had reversed a sign while processing the diffraction data [@chang2006,miller2006]. The software had done precisely what it was written to do, which is the trouble with software.</p>
+    <p>Structural biology has its own cautionary tale. Beginning in 2006, a group retracted five papers on membrane transporters after finding that an in-house program had reversed a sign while processing the diffraction data [@chang2006,miller2006]. The software had done precisely what it was written to do, which is the trouble with software.</p>
     <p>Current guidance for computational work can be summarized in a sentence: record how every result was produced, keep the exact program versions, and avoid manual steps where possible [@sandve2013]. Data should also be findable and reusable by somebody who cannot ask you about it [@wilkinson2016].</p>
   </section>
 

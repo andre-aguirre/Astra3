@@ -4,7 +4,7 @@ import Run from '../../components/Run.astro';
 import Fig from '../../components/Fig.astro';
 ---
 <GuideLayout slug="residues-near-a-ligand" image="guides/biotin-site.webp">
-  <div class="answer"><p><strong>Short answer.</strong> Select every residue with at least one atom within about 4 Å of the ligand. In PyMOL that is <code>select near, byres (polymer within 4 of resn BTN)</code>, with your ligand’s three-letter code in place of BTN. Then check that the file contains the whole biological assembly, because part of a binding site can belong to a neighbouring subunit that the standard file leaves out.</p></div>
+  <div class="answer"><p><strong>Short answer.</strong> Select every residue with at least one atom within about 4 Å of the ligand. In PyMOL that is <code>select near, byres (polymer within 4 of resn BTN)</code>, with your ligand’s code in place of BTN (up to three characters, or five for newer ligands). Then check that the file contains the whole biological assembly, because part of a binding site can belong to a neighbouring subunit that the standard file leaves out.</p></div>
 
   <section id="example">
     <h2>The example: biotin and streptavidin</h2>

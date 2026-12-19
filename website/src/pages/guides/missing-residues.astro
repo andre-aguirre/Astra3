@@ -6,7 +6,7 @@ const parts = [{ a: 1, b: 13 }, { a: 14, b: 373, on: true }, { a: 374, b: 468 },
 const x = (r: number) => 10 + ((r - 1) / 521) * 700;
 ---
 <GuideLayout slug="missing-residues" image="guides/aui-front.webp">
-  <div class="answer"><p><strong>Short answer.</strong> Missing residues are amino acids that belong to the protein but have no coordinates in the file, so the model stops at one residue and starts again further along the chain. They were in the crystal, but they were too mobile or too disordered to be seen. A PDB file lists them under <code>REMARK 465</code>, and an mmCIF file under <code>_pdbx_unobs_or_zero_occ_residues</code>. A gap matters when it lies near the site you care about, or when you are treating the last visible residue as the end of the protein.</p></div>
+  <div class="answer"><p><strong>Short answer.</strong> Missing residues are amino acids that belong to the protein but have no coordinates in the file, so the model stops at one residue and starts again further along the chain. Usually they were in the crystal, but too mobile or too disordered to be seen. A PDB file lists them under <code>REMARK 465</code>, and an mmCIF file under <code>_pdbx_unobs_or_zero_occ_residues</code>. A gap matters when it lies near the site you care about, or when you are treating the last visible residue as the end of the protein.</p></div>
 
   <section id="example">
     <h2>The example: calcineurin</h2>
@@ -22,14 +22,14 @@ const x = (r: number) => 10 + ((r - 1) / 521) * 700;
       <figcaption><b>Figure 1.</b> What is visible in chain A of 1AUI. Filled blocks have coordinates and dashed ones do not: 1 to 13, 374 to 468, and 487 to 521, or 143 residues in all (27%).</figcaption></figure>
     <p>Astra3 reports the same three gaps on PyMOL, on ChimeraX and on its own engine, from either file format, and they match the list in the entry itself.</p>
     <p>In a picture, a gap is easy to overlook, because the program simply stops drawing in one place and begins again in another.</p>
-    <Fig n={2} images={[{ src: 'guides/aui-front.webp', alt: 'Ribbon model of calcineurin chain A in white. A long helix ends in empty space. A dashed yellow line, labelled 95 missing residues, 374 to 468, runs from its end to a short separate red helix, the C-terminus. The N-terminus is green.', w: 1400, h: 1110 }]}>Chain A of 1AUI on its own. The white chain stops at residue 373, at the far end of the long helix, and resumes at residue 469 as the short red piece. The two belong to one continuous protein. The dashed line stands in for the 95 residues between them, which are not in the file, and it does not show where they are.</Fig>
+    <Fig n={2} images={[{ src: 'guides/aui-front.webp', alt: 'Ribbon model of calcineurin chain A in white. A long helix ends in empty space. A dashed yellow line, labelled 95 missing residues, 374 to 468, runs from its end to a short separate red helix, the C-terminus. The N-terminus is green.', w: 1400, h: 1110 }]}>Chain A of 1AUI on its own. The white chain stops at residue 373, at the far end of the long helix, and resumes at residue 469 as the short red piece. All 18 residues of that piece are coloured here, where Astra3 itself colours only the last ten. The two belong to one continuous protein. The dashed line stands in for the 95 residues between them, which are not in the file, and it does not show where they are.</Fig>
   </section>
 
   <section id="why">
     <h2>Why they are missing</h2>
     <p>A crystal structure is an average over a very large number of molecules. Where every copy holds the same shape, the electron density is sharp and atoms can be placed in it. Where each copy holds a different shape, the density smears out until there is nothing to build into. The absence is therefore information: that part of the chain had no single position to report.</p>
     <p>In calcineurin, the long gap has since been explained. The 95 missing residues match the length and position of the regulatory domain, which is unstructured on its own and folds when calmodulin binds to it [@rumi2012]. The crystallographers had not mislaid it. It had not yet taken a shape.</p>
-    <p>This is the ordinary state of affairs. Missing stretches have been found in the large majority of protein crystal structures [@djinovic2015], and an earlier survey found the complete sequence visible for only about 7% of proteins [@legall2007]. The complete structure is the exception, and the figure legend is seldom in a hurry to mention it.</p>
+    <p>This is the ordinary state of affairs. Missing stretches have been found in the large majority of protein crystal structures [@djinovic2015]. An earlier survey found the complete natural sequence visible for only about 7% of proteins, a figure that also counts parts left out before crystallization [@legall2007]. The complete structure is the exception, and the figure legend is seldom in a hurry to mention it.</p>
     <Run items={[
       ['Figures 1 and 2', '1AUI', 'The missing ranges are listed for each chain in the report. Figure 2 was drawn in PyMOL from the saved session, showing chain A alone, with the dashed line, colours and labels added.'],
     ]} />
@@ -54,7 +54,7 @@ count_atoms (q=0)`}</code></pre>
     <h2>Present is not the same as certain</h2>
     <p>Two further signs tell you how much to trust the residues that do have coordinates.</p>
     <p><b>The B-factor</b> describes how spread out an atom is around its position. Converted into distance, a Cα atom with a B-factor of 35 Å<sup>2</sup>, the average in 1AUI, is displaced by about 0.7 Å in any one direction. On either side of the long gap, Ser373 has a value of 212 Å<sup>2</sup> and Ser469 one of 175 Å<sup>2</sup>, which correspond to about 1.6 and 1.5 Å. Extreme values beside a gap are typical [@djinovic2015], and above 100 Å<sup>2</sup> an atom’s position may be largely speculative [@carugo2018]. Raw B-factors are not comparable between entries, although normalized ones can be [@ramos2022].</p>
-    <p><b>Zero occupancy</b> means that the atom was placed by geometry, not by evidence. In 1AUI, 95 atoms in 33 residues are marked this way, beginning with the end of the Lys19 side chain. They look entirely ordinary on screen. To find them in PyMOL, load the PDB file with <code>fetch 1aui, type=pdb</code>, which keeps the placeholders out of the way, and type <code>select guessed, (q=0)</code>.</p>
+    <p><b>Zero occupancy</b> usually means that the atom was placed by geometry, not by evidence. In 1AUI, 95 atoms in 33 residues are marked this way, beginning with the end of the Lys19 side chain. They look entirely ordinary on screen. To find them in PyMOL, load the PDB file with <code>fetch 1aui, type=pdb</code>, which keeps the placeholders out of the way, and type <code>select guessed, (q=0)</code>.</p>
   </section>
 
   <section id="matters">

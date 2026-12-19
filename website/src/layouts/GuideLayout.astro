@@ -6,7 +6,7 @@
  */
 import BaseLayout from './BaseLayout.astro';
 import DocumentationLayout from '../components/DocumentationLayout.astro';
-import { CONFIG, platformNames } from '../config';
+import { platformNames } from '../config';
 import { guide, PUBLISHED } from '../lib/guides';
 import { REFS, type Ref } from '../lib/refs';
 import { u } from '../lib/url';
@@ -53,7 +53,7 @@ const jsonLd = {
     <p class="crumb"><a href={u('/guides/')}>Guides</a></p>
     <h1>{g.title}</h1>
     <p class="lede">{g.blurb}</p>
-    <p class="guide-meta">Andre Aguirre | Updated 19 December 2026 | Example runs: Astra3 {CONFIG.version}</p>
+    <p class="guide-meta">Andre Aguirre | Updated 19 December 2026 | Example runs: Astra3 2.0.3</p>
   </div></header>
   <DocumentationLayout sections={sections} label="On this page">
     <div class="guide">

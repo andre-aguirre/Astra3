@@ -7,7 +7,7 @@ import adk from '../../lib/adk.json';
 const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
 ---
 <GuideLayout slug="rmsd-matrix" image="guides/adk-overlay.webp">
-  <div class="answer"><p><strong>Short answer.</strong> Superpose every pair of structures on matching Cα atoms, record the RMSD for each pair, and write down whether outliers were rejected. That last part is not a formality. For the two structures at the centre of this guide, the same software gives 7.13 Å with every residue counted and 1.67 Å at its default settings, because the default leaves out outliers. Here that is 74 of the 214 pairs, all in the two parts of the enzyme that move.</p></div>
+  <div class="answer"><p><strong>Short answer.</strong> Superpose every pair of structures on matching Cα atoms, record the RMSD for each pair, and write down whether outliers were rejected. That last part is not a formality. For the two structures at the centre of this guide, the same software gives 7.13 Å with every residue counted and 1.67 Å at its default settings, because the default leaves out outliers. Here that is 74 of the 214 pairs, nearly all in the two parts of the enzyme that move.</p></div>
 
   <section id="example">
     <h2>Four structures of one enzyme</h2>
@@ -24,7 +24,7 @@ const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
 
   <section id="matrix">
     <h2>The RMSD matrix</h2>
-    <p>With all 214 Cα atoms counted, the answer is what the picture visualizes: three structures (yellow, blue and green in Fig. 1) that agree to within half an ångström, and one that does not (grey in Fig. 1).</p>
+    <p>With all 214 Cα atoms counted, the answer is what the picture visualizes: three structures (yellow, blue and green in Figure 1) that agree to within half an ångström, and one that does not (grey in Figure 1).</p>
     <p class="tcap"><b>Table 1.</b> Cα RMSD in Å over all 214 residues, chain A, no rejection.</p>
     <div class="tw"><table class="t matrix"><thead><tr><th></th><th>1AKE</th><th>4AKE</th><th>1ANK</th><th>2ECK</th></tr></thead><tbody>
       <tr><th>1AKE</th><td class="self">0</td><td class="hi">7.13</td><td class="lo">0.45</td><td class="lo">0.28</td></tr>
@@ -40,7 +40,7 @@ const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
       <tr><th>1ANK</th><td class="lo">0.33</td><td class="hi">1.82</td><td class="self">0</td><td class="lo">0.37</td></tr>
       <tr><th>2ECK</th><td class="lo">0.26</td><td class="hi">1.63</td><td class="lo">0.37</td><td class="self">0</td></tr>
     </tbody></table></div>
-    <p>Neither table is necessarily wrong. They answer different questions, which is why it is important to understand an analysis before running it. In Astra3, the note beside the matrix and the methods paragraph tell the reader how it was analyzed, and therefore what the results suggest.</p>
+    <p>Neither table is necessarily wrong. They answer different questions, which is why it is important to understand an analysis before running it. In Astra3, the note beside the matrix and the methods paragraph tell the reader how it was analysed, and therefore what the results suggest.</p>
   </section>
 
   <section id="rejection">
@@ -56,7 +56,7 @@ const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
       <tr><td>After cycle 4</td><td>152</td><td>2.12 Å</td></tr>
       <tr><td>After cycle 5</td><td>140</td><td>1.67 Å</td></tr>
     </tbody></table></div>
-    <p>The RMSD falls with every cycle because the largest distances are no longer in the average, not because the structures have become more alike. The 74 residues set aside are 32 to 60, 63, and 120 to 163. Those are the AMP-binding domain and the lid, the two parts marked in Figure 1 that close over the substrates. They are the grey raised arms in Fig. 1.</p>
+    <p>The RMSD falls with every cycle because the largest distances are no longer in the average, not because the structures have become more alike. The 74 residues set aside are 32 to 60, 63, and 120 to 163. Nearly all of them belong to the AMP-binding domain and the lid, the two parts that close over the substrates. They are the grey raised arms in Figure 1.</p>
     <XYChart n={2} title="Distance between matching C-alpha atoms of 1AKE and 4AKE along the sequence, after two different superpositions" x={{ min: 1, max: 214, ticks: [1, 50, 100, 150, 200], label: 'Residue' }} y={{ min: 0, max: 25, ticks: [0, 5, 10, 15, 20, 25], label: 'Distance between matching Cα atoms (Å)' }} xName="Residue" unit=" Å"
       bands={[{ from: 30, to: 59, label: 'AMP-binding' }, { from: 122, to: 159, label: 'Lid' }]}
       series={[{ name: 'Outliers rejected', color: '#AB7ADF', pts: pts(adk.rej), tag: { x: 168, y: 21.5, text: 'Outliers rejected' } }, { name: 'All residues fitted', color: '#BD8F2A', pts: pts(adk.all), tag: { x: 168, y: 18.8, text: 'All residues fitted' } }]}
@@ -94,7 +94,7 @@ for a in names:
 <pre><code>open 1ake 4ake 1ank 2eck
 matchmaker #1,3,4/A to #2/A
 matchmaker #1,3,4/A to #2/A cutoffDistance none</code></pre>
-    <p>Matchmaker [@meng2023] prunes differently. It removes the worst pairs until every remaining pair is within 2.0 Å, so for 1AKE on 4AKE it reports 1.08 Å over 112 pairs, and, to its credit, prints “across all 214 pairs” beside it. With <code>cutoffDistance none</code> it returns 7.13 Å, the same as Table 1. For a full matrix, repeat with each structure as the reference.</p>
+    <p>Matchmaker [@meng2023] prunes differently. It removes the worst pairs until every remaining pair is within 2.0 Å, so for 1AKE on 4AKE it reports 1.08 Å over 112 pairs. Beside that it prints, to its credit, “across all 214 pairs: 8.240”. This is higher than the 7.13 Å in Table 1 because the fit was made on the 112 pairs alone and then measured over all 214. With <code>cutoffDistance none</code> all 214 are fitted, and it returns 7.13 Å. For a full matrix, repeat with each structure as the reference.</p>
   </section>
 
   <section id="astra3">
@@ -110,7 +110,7 @@ matchmaker #1,3,4/A to #2/A cutoffDistance none</code></pre>
       <tr><td>Astra3 Engine</td><td>2.069145</td></tr>
       <tr><td>PyMOL’s own <code>align</code></td><td>2.069145</td></tr>
     </tbody></table></div>
-    <p>Across the 19 pairwise values in these guides, the largest disagreement between the three engines was 0.00000025 Å, so they agree to within a millionth of an ångström. A hydrogen atom is several million times wider than that difference. A difference that small has no biological meaning whatsoever, and is reported only because somebody had to check.</p>
+    <p>Across the six pairwise values in Table 2, the largest disagreement between the three engines was 0.00000025 Å, so they agree to within a millionth of an ångström. A hydrogen atom is several million times wider than that difference. A difference that small has no biological meaning whatsoever, and is reported only because somebody had to check.</p>
   </section>
 
   <section id="mistakes">
@@ -119,7 +119,7 @@ matchmaker #1,3,4/A to #2/A cutoffDistance none</code></pre>
       <li><b>Comparing matrices made with different settings.</b> All-atom, backbone and Cα values differ, and so do rejected and unrejected ones. Pick one and use it throughout.</li>
       <li><b>Pairing by residue number.</b> Two entries of one protein can be numbered from different starting points. Pair by sequence unless you have checked.</li>
       <li><b>Reading a matrix of distant homologs as if it were this one.</b> Sequence-based pairing weakens as identity falls. Use a structure-based method such as PyMOL’s <code>cealign</code> or TM-align, and report the number of residues aligned.</li>
-      <li><b>Treating “open” and “closed” as the only two options.</b> Ligand-free adenylate kinase samples partly closed forms in the crystal and briefly closed ones in solution [@henzler2007]. Four structures are four photographs.</li>
+      <li><b>Treating “open” and “closed” as the only two options.</b> Ligand-free adenylate kinase samples partly closed forms in the crystal and briefly closed ones in solution [@henzler2007].</li>
     </ul>
   </section>
 </GuideLayout>
