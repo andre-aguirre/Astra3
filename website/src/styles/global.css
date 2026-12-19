@@ -684,7 +684,7 @@ table.t td + td{color:var(--text-1)}
 .guide .run-cmd code{padding:8px 0;border:0;background:none;color:var(--text-0)}
 .run-cmd span{white-space:nowrap}
 @media(hover:hover){.guide .run summary:hover{color:var(--text-0)}}
-.guide blockquote{margin:18px 0;padding:4px 22px;border-left:2px solid var(--accent)}
+.guide blockquote{margin:18px 0;padding:14px 22px;border:1px solid var(--line-0);border-radius:var(--r-lg);background:var(--bg-1)}
 .refs{font-size:15px}
 .doc .refs a{overflow-wrap:anywhere}
 .refs li:target{color:var(--text-0)}

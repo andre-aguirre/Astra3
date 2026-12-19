@@ -37,7 +37,7 @@ import Run from '../../components/Run.astro';
     <blockquote>
       <p>Chain A of <i>E. coli</i> adenylate kinase in its ligand-bound (PDB ID 1AKE, 2.0 Å) and ligand-free (4AKE, 2.2 Å) forms was superposed in PyMOL 3.1.6.1 with the <code>align</code> command, using Cα atoms and 4AKE as the reference. With outliers rejected (five cycles, cutoff 2.0 × RMSD), the RMSD was 1.67 Å over 140 of 214 residues. Without rejection it was 7.13 Å over all 214, the difference arising from movement of the lid and AMP-binding domains.</p>
     </blockquote>
-    <p>It is not exciting, and it is not supposed to be. It contains every setting needed to repeat the calculation, and it tells the reader something about the enzyme as well. Cite the entries by their primary papers where you can, here [@muller1992,muller1996], and cite the software as you would any other source [@smith2016]. ChimeraX, for example, asks for its current paper [@meng2023].</p>
+    <p>It is not necessarily an exhilarating paragraph to read, and it is not supposed to be. It contains every setting needed to repeat the calculation, which is what scientists crave nowadays. Cite the entries by their primary papers where you can, here [@muller1992,muller1996], and cite the software as you would any other source [@smith2016]. ChimeraX, for example, asks for its current paper [@meng2023].</p>
     <Run items={[
       ['2.07 Å', 'OVERLAY 1AKE 4AKE -alwaysreduce', 'The RMSD and the number of pairs it covers are in the report.'],
       ['Methods text', 'OVERLAY 1AKE 4AKE 1ANK 2ECK -alwaysreduce -csv', 'The text is saved as <code>Methods.txt</code> in the run’s Session folder.'],
@@ -63,8 +63,8 @@ import Run from '../../components/Run.astro';
   <section id="judgement">
     <h2>What no program can write for you</h2>
     <ul>
-      <li><b>Why these structures.</b> If you chose four entries out of 29, say how.</li>
-      <li><b>Why this reference.</b> A default is a reason, but a thin one.</li>
+      <li><b>Why these structures.</b> If you chose four entries out of 29, say why.</li>
+      <li><b>Why this reference.</b> A default is a reason, but thin.</li>
       <li><b>What you left out.</b> Structures that were tried and set aside belong in the text or the supplement.</li>
       <li><b>What the number means.</b> An RMSD is a distance. The interpretation is yours, and so is the responsibility for it, whichever program drafted the paragraph.</li>
     </ul>
