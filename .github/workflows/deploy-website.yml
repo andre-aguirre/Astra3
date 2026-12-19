@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      urls: ${{ steps.urls.outputs.urls }}
     defaults:
       run:
         working-directory: website
@@ -37,6 +39,13 @@ jobs:
         env:
           SITE_URL: https://andre-aguirre.github.io
           BASE_PATH: /Astra3
+      - name: Collect URLs for IndexNow
+        id: urls
+        continue-on-error: true
+        run: |
+          urls=$(cat dist/sitemap-[0-9]*.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' \
+            | jq -Rnc '[inputs] + ["https://andre-aguirre.github.io/Astra3/llms.txt"]')
+          echo "urls=$urls" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website/dist
@@ -49,3 +58,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Ping IndexNow
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          URLS: ${{ needs.build.outputs.urls }}
+          KEY: 89c64ceaa8bbd3f974b9e1b41bd0988e
+          SITE: https://andre-aguirre.github.io/Astra3
+        run: |
+          # Wait until the key file is live, since IndexNow checks it.
+          curl -sfo /dev/null --retry 12 --retry-delay 5 --retry-all-errors "$SITE/$KEY.txt" || true
+          jq -nc --arg key "$KEY" --arg loc "$SITE/$KEY.txt" --argjson urls "$URLS" \
+            '{host: "andre-aguirre.github.io", key: $key, keyLocation: $loc, urlList: $urls}' > payload.json
+          cat payload.json
+          curl -sS --max-time 30 -w '\nIndexNow HTTP status: %{http_code}\n' \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data-binary @payload.json https://api.indexnow.org/indexnow || true

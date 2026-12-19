@@ -5,8 +5,21 @@ import { u } from '../lib/url';
 import { CONFIG, windowsAvailable, platformNames } from '../config';
 import DocumentationLayout from '../components/DocumentationLayout.astro';
 const sections = [{"id": "getting-started", "group": "Start", "title": "Getting started"}, {"id": "installation", "group": "Start", "title": "Installation"}, {"id": "importing", "group": "Start", "title": "Importing structures"}, {"id": "single", "group": "Commands", "title": "Single-structure analysis"}, {"id": "overlay", "group": "Commands", "title": "OVERLAY"}, {"id": "termini", "group": "Commands", "title": "TERMINI"}, {"id": "batch", "group": "Commands", "title": "BATCH"}, {"id": "related", "group": "Commands", "title": "Related Structures"}, {"id": "reports", "group": "Output", "title": "Reports"}, {"id": "formats", "group": "Output", "title": "PDB and mmCIF"}, {"id": "exports", "group": "Output", "title": "CSV and JSON"}, {"id": "troubleshooting", "group": "Help", "title": "Troubleshooting"}, {"id": "limitations", "group": "Help", "title": "Limitations"}, {"id": "faq", "group": "Help", "title": "FAQ"}];
+// Structured data for the FAQ section below. Keep the wording identical to the visible answers.
+const faq: [question: string, answer: string][] = [
+  ['Does Astra3 replace PyMOL?', 'No. It runs its analysis through your own PyMOL or ChimeraX, or the built-in Astra3 Engine, and saves a normal session you can keep working in.'],
+  ['Do I need Incentive PyMOL?', 'No. Open-source and Incentive PyMOL both work; nothing requires an Incentive-only feature. The report footer records which one produced it, where that can be determined.'],
+  ['Does it run on Intel Macs or Windows?', `The macOS build is universal and runs natively on Intel and Apple Silicon, on macOS 12 Monterey and later. ${windowsAvailable ? 'On Windows, Astra3 runs on 64-bit Windows 10 and Windows 11 and is installed from the Microsoft Store.' : 'A Windows version is in Microsoft Store certification and is not available yet.'}`],
+  ['Does Astra3 send my data anywhere?', 'It contacts only the RCSB Protein Data Bank to download and annotate public structures you ask for. Imported files, results and settings stay on your computer. See the privacy policy.'],
+  ['How do I cite Astra3?', 'See Research & citation, or use the Methods paragraph at the end of every report.'],
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+};
 ---
-<BaseLayout title="Documentation · Astra3" description="Astra3 documentation: installation, PyMOL setup, importing structures, OVERLAY, TERMINI, BATCH, reports, exports, troubleshooting and FAQ." current="docs">
+<BaseLayout title="Documentation · Astra3" description="Astra3 documentation: installation, PyMOL setup, importing structures, OVERLAY, TERMINI, BATCH, reports, exports, troubleshooting and FAQ." current="docs" jsonLd={jsonLd}>
 <header class="page-head mid"><div class="wrap"><h1>Astra3 documentation</h1><p class="lede">For Astra3 {CONFIG.version} on {platformNames}. The same commands work from the interface and the built-in console.</p></div></header>
 <DocumentationLayout sections={sections}>
 <section id="getting-started" data-group="Start">
