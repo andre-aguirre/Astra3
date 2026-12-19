@@ -631,6 +631,60 @@ table.t td + td{color:var(--text-1)}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:140ms;animation-timing-function:ease}
 
+/* ---------- Guides ---------- */
+/* Long reading: lighter body text than the rest of the site. */
+.guide,.guide-head,.guide-list{--text-1:#CFD5DE;--text-2:#ABB3C0}
+.guide-head{padding-bottom:clamp(28px,3vw,44px)}
+.guide-head h1{max-width:22ch}
+.crumb{margin-bottom:14px;font-size:15px}
+.crumb a{display:inline-flex;align-items:center;min-height:32px;color:var(--accent-bright)}
+.guide-meta{margin-top:18px;font-size:14px;color:var(--text-2)}
+.guide section:first-of-type{padding-top:0;border-top:0}
+.answer{padding:20px 24px;border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--bg-1)}
+.doc .answer p{color:var(--text-0)}
+.doc .answer + section{margin-top:44px}
+.refnum{font-size:.72em;line-height:0;margin-left:.1em}
+.doc .refnum a{text-decoration:none;padding:4px 1px}
+.gfig{margin:26px 0 30px}
+.gfig-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px}
+.gfig-row a{display:block;border-radius:var(--r-lg);overflow:hidden;background:var(--plate-lit);color:var(--text-1);text-decoration:none;font-size:14px}
+.gfig.light .gfig-row a{background:#F3F1F7;color:#2A2433}
+.gfig-row img{width:100%}
+.gfig-row span{display:block;padding:0 14px 12px}
+.gfig.shot .gfig-row a{border:1px solid var(--line-1)}
+.gfig figcaption{margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--text-1);max-width:72ch}
+.gfig figcaption b{font-weight:600;color:var(--text-0)}
+@media (max-width:560px){.gfig-row{grid-template-columns:repeat(min(var(--cols),2),minmax(0,1fr))}.answer{padding:16px 18px}}
+.chart{margin:26px 0 30px}
+.chart svg{display:block;width:100%;height:auto;font-family:var(--font-ui)}
+.chart .box{padding:18px 18px 12px;border:1px solid var(--line-0);border-radius:var(--r-lg);background:var(--bg-1)}
+.chart figcaption{margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--text-1);max-width:72ch}
+.chart figcaption b{font-weight:600;color:var(--text-0)}
+.guide table.t td,.guide table.t th{font-variant-numeric:tabular-nums}
+.guide table.matrix td,.guide table.matrix th{text-align:center;padding-inline:8px}
+.guide table.matrix th:first-child{text-align:left}
+.guide table.matrix td.hi{color:var(--text-0);background:rgba(171,122,223,.34)}
+.guide table.matrix td.lo{background:rgba(171,122,223,.10)}
+.guide table.matrix td.self{color:var(--text-2)}
+.tcap{font-size:14.5px;color:var(--text-2)}
+.chart .plot{position:relative;min-width:560px}
+.chart .box{overflow-x:auto}
+.chart .t1{fill:var(--text-1);font-size:13px}
+.chart .t2{fill:var(--text-2);font-size:12.5px}
+.guide :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+.guide blockquote{margin:18px 0;padding:4px 22px;border-left:2px solid var(--accent)}
+.refs{font-size:15px}
+.doc .refs a{overflow-wrap:anywhere}
+.refs li:target{color:var(--text-0)}
+.doc .guide-next{margin-top:32px}
+.guide-list{padding-bottom:var(--section)}
+.guide-list ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-1);max-width:860px}
+.guide-list li{border-bottom:1px solid var(--line-0)}
+.guide-list li a{display:block;padding:20px 0;color:var(--text-0);text-decoration:none}
+.guide-list h2{font-size:19px;line-height:1.3;letter-spacing:-.012em;transition:color var(--tint)}
+.guide-list p{margin-top:4px;color:var(--text-1);font-size:15.5px}
+@media (hover:hover) and (pointer:fine){.guide-list li a:hover h2{color:var(--accent-bright)}}
+
 /* ---------- 10 Reduced motion: movement goes, colour and opacity feedback stays ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

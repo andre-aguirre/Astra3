@@ -1,20 +1,20 @@
 ---
 /** Docs shell: sticky sidebar on desktop, collapsible "On this page" menu on mobile, active-section tracking and a thin reading-progress bar. */
 interface Section { id: string; group: string; title: string }
-interface Props { sections: Section[] }
-const { sections } = Astro.props;
+interface Props { sections: Section[]; label?: string }
+const { sections, label = 'Documentation' } = Astro.props;
 const groups = [...new Set(sections.map((s) => s.group))].map((g) => ({ g, items: sections.filter((s) => s.group === g) }));
 ---
 <div id="progress" aria-hidden="true"></div>
 <div class="wrap">
   <details class="docnav-m" id="docnavM">
     <summary>On this page</summary>
-    <nav class="docnav" aria-label="Documentation (mobile)">
+    <nav class="docnav" aria-label={`${label} (mobile)`}>
       {groups.map(({ g, items }) => (<><p class="toc-h">{g}</p><ul>{items.map((s) => <li><a href={`#${s.id}`} data-doc={s.id}>{s.title}</a></li>)}</ul></>))}
     </nav>
   </details>
   <div class="docs">
-    <nav class="docnav" aria-label="Documentation">
+    <nav class="docnav" aria-label={label}>
       {groups.map(({ g, items }) => (<><p class="toc-h">{g}</p><ul>{items.map((s) => <li><a href={`#${s.id}`} data-doc={s.id}>{s.title}</a></li>)}</ul></>))}
     </nav>
     <article class="doc"><slot /></article>

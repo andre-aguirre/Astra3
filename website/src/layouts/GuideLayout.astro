@@ -1,0 +1,71 @@
+---
+/**
+ * A guide page. The page's own sections make the contents list, and citations
+ * written as [@key] or [@key,key] become numbered links, in order of first
+ * mention, to a reference list built from lib/refs.ts.
+ */
+import BaseLayout from './BaseLayout.astro';
+import DocumentationLayout from '../components/DocumentationLayout.astro';
+import { CONFIG, platformNames } from '../config';
+import { guide, PUBLISHED } from '../lib/guides';
+import { REFS, type Ref } from '../lib/refs';
+import { u } from '../lib/url';
+
+interface Props { slug: string; image?: string }
+const { slug, image } = Astro.props;
+const g = guide(slug);
+const related = g.related.filter((s) => PUBLISHED.some((p) => p.slug === s));
+const UPDATED = '2026-12-19';
+
+const order: string[] = [];
+const html = (await Astro.slots.render('default')).replace(/\s*\[@([\w,\s]+)\]/g, (_m, keys: string) => {
+  const nums = keys.split(',').map((k) => {
+    const key = k.trim();
+    if (!(key in REFS)) throw new Error(`Guide ${slug} cites an unknown reference: ${key}`);
+    if (!order.includes(key)) order.push(key);
+    return order.indexOf(key) + 1;
+  });
+  return `<sup class="refnum">${nums.map((n) => `<a href="#ref-${n}" aria-label="Reference ${n}">${n}</a>`).join(',')}</sup>`;
+});
+const refs = order.map((k) => (REFS as Record<string, Ref>)[k]);
+const sections = [...html.matchAll(/<section id="([^"]+)"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g)]
+  .map((m) => ({ id: m[1], group: 'On this page', title: m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') }))
+  .concat({ id: 'references', group: 'On this page', title: 'References' });
+
+const page = new URL(u(`/guides/${slug}/`), Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: g.title,
+  description: g.description,
+  url: page,
+  mainEntityOfPage: page,
+  datePublished: UPDATED,
+  dateModified: UPDATED,
+  inLanguage: 'en',
+  author: { '@type': 'Person', name: 'Andre Aguirre' },
+  ...(image && { image: new URL(u(`/img/${image}`), Astro.site).href }),
+  citation: refs.map((r) => `https://doi.org/${r.doi}`),
+};
+---
+<BaseLayout title={`${g.title} · Astra3`} description={g.description} current="guides" jsonLd={jsonLd}>
+  <header class="page-head guide-head"><div class="wrap">
+    <p class="crumb"><a href={u('/guides/')}>Guides</a></p>
+    <h1>{g.title}</h1>
+    <p class="lede">{g.blurb}</p>
+    <p class="guide-meta">Andre Aguirre | Updated 19 December 2026 | Example runs: Astra3 {CONFIG.version}</p>
+  </div></header>
+  <DocumentationLayout sections={sections} label="On this page">
+    <div class="guide">
+      <Fragment set:html={html} />
+      <section id="references">
+        <h2>References</h2>
+        <ol class="refs">
+          {refs.map((r, i) => <li id={`ref-${i + 1}`}>{r.authors} ({r.year}). {r.title}. <i>{r.where}</i>. <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noopener">doi:{r.doi}</a></li>)}
+        </ol>
+        <p class="guide-next">Astra3 is a free, open-source app for {platformNames} that runs the comparisons in these guides and writes the report. <a href={u('/download')}>Download it</a> or <a href={u('/docs')}>read the documentation</a>.</p>
+        {related.length > 0 && <p class="guide-next">Read next: {related.map((s, i) => <Fragment>{i > 0 && ' · '}<a href={u(`/guides/${s}/`)}>{guide(s).title}</a></Fragment>)}</p>}
+      </section>
+    </div>
+  </DocumentationLayout>
+</BaseLayout>

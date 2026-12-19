@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { CONFIG } from '../config';
+import { PUBLISHED } from '../lib/guides';
 import { u } from '../lib/url';
 
 export const GET: APIRoute = ({ site }) => {
@@ -48,6 +49,10 @@ Outside Astra3's scope:
 - [Reports](${page('/docs/#reports')}): what each report contains
 - [Research and citation](${page('/research/')}): scientific use cases, what each run records, and how to cite Astra3
 - [Download](${page('/download/')}): macOS and Windows downloads and system requirements
+
+## Guides
+
+${PUBLISHED.map((g) => `- [${g.title}](${page(`/guides/${g.slug}/`)}): ${g.description}`).join('\n')}
 
 ## Source
 

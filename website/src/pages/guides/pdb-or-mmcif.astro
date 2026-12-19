@@ -1,0 +1,72 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout slug="pdb-or-mmcif">
+  <div class="answer"><p><strong>Short answer.</strong> Download mmCIF, unless a program you depend on cannot read it. For entries that exist in both formats the coordinates are the same. From <strong>21 July 2027</strong>, newly deposited structures will no longer be released as PDB files at all, so anything that can only read the old format will stop working for new entries.</p></div>
+
+  <section id="difference">
+    <h2>The same atom, twice</h2>
+    <p>This is the first Cα atom of adenylate kinase, PDB entry 1AKE, in each format.</p>
+    <p class="tcap">PDB format:</p>
+<pre><code>{`ATOM      2  CA  MET A   1      26.091  52.849  39.889  1.00 37.14           C`}</code></pre>
+    <p class="tcap">mmCIF format:</p>
+<pre><code>{`ATOM   2    C CA  . MET A 1 1   ? 26.091 52.849  39.889 1.00 37.14  ? 1   MET A CA  1`}</code></pre>
+    <p>The numbers are identical. What differs is how a program knows which number is which. In a PDB file, meaning comes from position: the chain is whatever character sits in column 22. In an mmCIF file, a list of names comes first (<code>_atom_site.Cartn_x</code> and so on), and the values follow in that order, separated by spaces.</p>
+    <p>We compared the two files for 1AKE atom by atom. All 3,816 atoms agree in name, residue, chain, coordinates and B-factor. Superposing 1AKE on 4AKE in Astra3 gives 2.069145 Å from the PDB files and 2.069145 Å from the mmCIF files. Choosing a format is not a scientific decision. It only becomes one when the old format cannot hold your structure.</p>
+  </section>
+
+  <section id="limits">
+    <h2>What the PDB format cannot hold</h2>
+    <p>The Protein Data Bank was established in 1971 [@berman2000], and its original format has lines of 80 characters, the width of a punched card. Every item has a fixed number of columns, so every item has a largest possible value. Ribosomes were not consulted.</p>
+    <div class="tw"><table class="t"><thead><tr><th>Item</th><th>Space in a PDB file</th><th>Consequence</th></tr></thead><tbody>
+      <tr><td>Atom number</td><td>5 columns</td><td>No more than 99,999 atoms</td></tr>
+      <tr><td>Chain name</td><td>1 column</td><td>No more than 62 chains (A to Z, a to z, 0 to 9)</td></tr>
+      <tr><td>Ligand code</td><td>3 columns</td><td>No room for the newer five-character codes</td></tr>
+      <tr><td>B-factor</td><td>6 columns</td><td>Nothing above 999.99</td></tr>
+      <tr><td>PDB ID</td><td>4 columns</td><td>No room for the extended IDs described below</td></tr>
+    </tbody></table></div>
+    <p>Entries that exceed any of these limits have no PDB file today, and RCSB keeps <a href="https://www.rcsb.org/docs/general-help/structures-without-legacy-pdb-format-files">a current list of the reasons</a>. The mmCIF format, maintained by the wwPDB as PDBx/mmCIF, has no fixed columns and can be extended when a new kind of data appears [@westbrook2022]. It has been required for depositing crystal structures since 2019 [@adams2019].</p>
+  </section>
+
+  <section id="dates">
+    <h2>What changes on 21 July 2027</h2>
+    <p>The <a href="https://www.wwpdb.org/documentation/new-format-for-pdb-ids">wwPDB’s plan</a> has three parts.</p>
+    <ul>
+      <li><b>New entries receive 12-character IDs,</b> such as <code>pdb_1000axyz</code>. Four-character IDs will no longer be issued.</li>
+      <li><b>New entries are released only as PDBx/mmCIF and PDBML.</b> No legacy PDB file will be made for anything deposited after 20 July 2027.</li>
+      <li><b>Existing entries keep their IDs and their DOIs,</b> and each also has a long form. 1AKE is <code>pdb_00001ake</code>.</li>
+    </ul>
+    <p>The long form already works. On 19 December 2026, <code>https://files.rcsb.org/download/pdb_00001ake.cif.gz</code> returned the file for 1AKE, so scripts can be tested now, while nothing is on fire.</p>
+  </section>
+
+  <section id="traps">
+    <h2>Two things to watch for</h2>
+    <h3>There are two sets of residue numbers</h3>
+    <p>An mmCIF file records both the numbers the authors used (<code>auth_seq_id</code>, <code>auth_asym_id</code>) and a systematic set that starts at 1 for each sequence (<code>label_seq_id</code>, <code>label_asym_id</code>). The PDB file contains only the authors’ numbers, and so does the paper. PyMOL and ChimeraX show the authors’ numbers by default. If a script of your own reports that your catalytic residue is now a glycine, it is probably reading the other column.</p>
+    <p>Neither set is guaranteed to match UniProt. In maltose-binding protein, residue 1 of entry 1OMP is residue 27 of the UniProt sequence, because the structure begins after the signal peptide.</p>
+    <h3>Scripts that assume four characters</h3>
+    <p>Search your code for patterns such as <code>[0-9][A-Za-z0-9]{'{3}'}</code>, for file names ending in <code>.pdb</code>, and for any line that cuts text at fixed columns. Those are the three places where an old pipeline will fail, and it may do so without an error message.</p>
+  </section>
+
+  <section id="programs">
+    <h2>In PyMOL, ChimeraX and Astra3</h2>
+    <div class="tw"><table class="t"><thead><tr><th>Program</th><th>mmCIF</th><th>Legacy PDB</th></tr></thead><tbody>
+      <tr><td>PyMOL</td><td><code>fetch 1ake</code></td><td><code>fetch 1ake, type=pdb</code></td></tr>
+      <tr><td>ChimeraX</td><td><code>open 1ake</code></td><td><code>open 1ake format pdb</code></td></tr>
+      <tr><td>Astra3 app</td><td>Choose mmCIF under Fetch format</td><td>Choose Legacy PDB</td></tr>
+      <tr><td>Astra3 command line</td><td><code>1AKE -mmCIF</code></td><td><code>1AKE</code></td></tr>
+    </tbody></table></div>
+    <p>Astra3 tries the other format if the one you chose is not available, accepts the long IDs, and records in its report which file it used, with a checksum. If another program insists on a PDB file, open the mmCIF in PyMOL and type <code>save 1ake.pdb, 1ake</code>. That works for any structure small enough to fit.</p>
+  </section>
+
+  <section id="which">
+    <h2>Which to choose</h2>
+    <div class="tw"><table class="t"><thead><tr><th>Situation</th><th>Format</th></tr></thead><tbody>
+      <tr><td>Starting something new</td><td>mmCIF</td></tr>
+      <tr><td>A large complex, or any entry from late July 2027 onward</td><td>mmCIF, since there is no alternative</td></tr>
+      <tr><td>An established program that reads only PDB files</td><td>PDB for now, with a plan for replacing the program</td></tr>
+      <tr><td>Reading the file yourself in a text editor</td><td>Either. The PDB file is easier on the eyes, which was always its best feature</td></tr>
+    </tbody></table></div>
+    <p>Do not mix formats within one comparison if you can avoid it. The coordinates agree, but programs may handle chain names and missing residues differently in each.</p>
+  </section>
+</GuideLayout>
