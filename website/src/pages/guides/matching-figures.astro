@@ -1,0 +1,107 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Run from '../../components/Run.astro';
+import Fig from '../../components/Fig.astro';
+const okabe = [['Orange', '#E69F00'], ['Sky blue', '#56B4E9'], ['Bluish green', '#009E73'], ['Yellow', '#F0E442'], ['Blue', '#0072B2'], ['Vermilion', '#D55E00'], ['Reddish purple', '#CC79A7']];
+---
+<GuideLayout slug="matching-figures" image="guides/adk-1ake.webp">
+  <div class="answer"><p><strong>Short answer.</strong> Superpose every structure on one reference, store a single camera view, and render each structure from that stored view at the same image size. Between panels, change only which structures are visible. If two panels were rotated by hand, they do not match, however long it took.</p></div>
+
+  <section id="why">
+    <h2>Why panels drift apart</h2>
+    <p>Two PDB entries of the same protein rarely share a coordinate frame, because each crystal has its own axes. Opened one after the other, they point in unrelated directions, and commands that centre and orient a structure use the shape of that structure alone. The enzyme in Figure 1 is adenylate kinase both times.</p>
+    <Fig n={1} images={[{ src: 'guides/batch-1ake.webp', alt: 'Adenylate kinase 1AKE, closed, oriented on its own axes.', w: 900, h: 750, label: '1AKE, closed' }, { src: 'guides/batch-4ake.webp', alt: 'Adenylate kinase 4AKE, open, oriented on its own axes, with its lid on the right, where 1AKE has it on the left.', w: 900, h: 750, label: '4AKE, open' }]}>Each structure oriented separately. The lid is on the left in 1AKE and on the right in 4AKE. The reader cannot tell the real movement of the enzyme from the movement of the camera.</Fig>
+    <p>With every structure superposed on the same reference and drawn from one camera, whatever still differs between the panels differs between the proteins.</p>
+    <Fig n={2} images={[{ src: 'guides/adk-1ake.webp', alt: '1AKE in blue superposed on 4AKE in grey.', w: 1400, h: 1037, label: '1AKE (blue)' }, { src: 'guides/adk-1ank.webp', alt: '1ANK in yellow superposed on 4AKE in grey, in the same orientation.', w: 1400, h: 1037, label: '1ANK (yellow)' }, { src: 'guides/adk-2eck.webp', alt: '2ECK in green superposed on 4AKE in grey, in the same orientation.', w: 1400, h: 1037, label: '2ECK (green)' }]}>Three closed structures, each on the open structure 4AKE (grey), from one camera at one scale. The panels come from a single Astra3 Overlay run. They were cropped and brightened for this page, by the same amount in all three.</Fig>
+    <Run items={[
+      ['Figure 1, left', '1AKE -alwaysreduce', 'The picture is the front view, brightened for this page, with the label and arrow added.'],
+      ['Figure 1, right', '4AKE -alwaysreduce', 'The picture is the front view, treated in the same way.'],
+      ['Figures 2 and 3', 'OVERLAY 1AKE 4AKE 1ANK 2ECK -alwaysreduce', 'Figure 2 shows the front views of the three comparisons with 4AKE, and Figure 3 the front view of the aligned overlay. The colour simulation was done outside Astra3.'],
+    ]} />
+  </section>
+
+  <section id="pymol">
+    <h2>In PyMOL</h2>
+    <p>Save this as <code>panels.py</code> and run it with File &gt; Run Script. It writes three images of 2000 × 1500 pixels with transparent backgrounds.</p>
+<pre><code>{`from pymol import cmd
+
+reference = "4ake"
+others = ["1ake", "1ank", "2eck"]
+for n in [reference] + others:
+    cmd.fetch(n)
+cmd.remove("solvent or not chain A")
+for n in others:
+    cmd.align(f"{n} and polymer", f"{reference} and polymer")
+
+cmd.hide("everything")
+cmd.show("cartoon")
+cmd.show("sticks", "organic")
+cmd.color("grey60", reference)
+cmd.color("marine", " or ".join(others))
+cmd.set("ray_opaque_background", 0)
+
+cmd.orient("all")
+view = cmd.get_view()
+for n in others:
+    cmd.disable("all")
+    cmd.enable(reference)
+    cmd.enable(n)
+    cmd.set_view(view)
+    cmd.png(f"{n}.png", width=2000, height=1500, dpi=300, ray=1)`}</code></pre>
+    <p>The important lines are <code>get_view</code>, which stores the camera once, and <code>set_view</code>, which restores it before every image. Print the stored view and keep it with the script. When a reviewer asks for one more panel in eight months, you will be able to make it.</p>
+  </section>
+
+  <section id="chimerax">
+    <h2>In ChimeraX</h2>
+<pre><code>{`open 4ake 1ake 1ank 2eck
+delete ~/A
+delete solvent
+matchmaker #2-4 to #1
+hide atoms
+show ligand atoms
+cartoon
+view #1
+view name front
+
+hide #2-4 models
+show #2 models
+view front
+save 1ake.png width 2000 height 1500 supersample 3 transparentBackground true`}</code></pre>
+    <p>Repeat the last four lines for #3 and #4. <code>view name front</code> stores the camera and <code>view front</code> returns to it [@meng2023].</p>
+  </section>
+
+  <section id="astra3">
+    <h2>In Astra3</h2>
+    <p>Open <b>Overlay</b>, add the IDs and run it. Every comparison is drawn from the same six directions, with the same colour for the same structure throughout, and <b>Copy figure</b> in the report copies a group of panels with its colour key as one picture. Figure 2 took one command:</p>
+<pre><code>OVERLAY 1AKE 4AKE 1ANK 2ECK -alwaysreduce</code></pre>
+    <p>Choose Overlay and not Batch for this purpose. Batch is meant for separate analyses, so it orients each structure by its own shape, which is how Figure 1 was made.</p>
+  </section>
+
+  <section id="colour">
+    <h2>Colours that everyone can read</h2>
+    <p>Red-green colour vision deficiency affects about 8% of men and 0.4% of women of European descent, and roughly 4 to 6.5% of men of Chinese and Japanese ethnicity [@birch2012]. A red and green figure is therefore likely to lose somebody in most lecture halls, and quite possibly a reviewer.</p>
+    <Fig n={3} images={[{ src: 'guides/adk-overlay.webp', alt: 'Four overlaid adenylate kinase structures with a green N-terminus and a red C-terminus.', w: 1400, h: 991, label: 'Full colour vision' }, { src: 'guides/adk-overlay-deuteranopia.webp', alt: 'The same picture as it may appear with deuteranopia. The N-terminus, the C-terminus and 2ECK have become similar shades of yellow-brown.', w: 1400, h: 991, label: 'Simulated deuteranopia' }]}>The same figure as it may look to a viewer without working green-sensitive cones, simulated with a published model [@machado2009]. The N-terminus and C-terminus, green and red on the left, become two shades of the same brown on the right. Compare the keys.</Fig>
+    <p>Astra3 uses green and red for the termini by default, so this example is one of our own. Both can be changed under <b>Color Palette</b>, and every later run uses the new colours. A safe set to start from is the one popularized in <i>Nature Methods</i> [@wong2011]:</p>
+    <div class="tw"><table class="t"><thead><tr><th>Colour</th><th>Hex code</th></tr></thead><tbody>
+      {okabe.map(([n, h]) => <tr><td><span style={`display:inline-block;width:13px;height:13px;margin-right:10px;border-radius:3px;vertical-align:-1px;background:${h}`}></span>{n}</td><td><code>{h}</code></td></tr>)}
+    </tbody></table></div>
+    <p>Differences in lightness survive where differences in hue do not, and they also survive a monochrome printer. Labels survive everything. Rainbow scales and red-green maps have been criticized at length, with good reason [@crameri2020].</p>
+  </section>
+
+  <section id="size">
+    <h2>Size and resolution</h2>
+    <p>An image of 2000 × 1500 pixels prints at 300 dots per inch at 16.9 × 12.7 cm, close to the full width of a typical journal page. Decide the printed size first, then multiply. Enlarging a small image later adds pixels but no detail.</p>
+    <p>Crop every panel by the same amount. Trimming each one to its own edges changes the scale, and a small domain in panel B will quietly become as large as the whole protein in panel A.</p>
+  </section>
+
+  <section id="check">
+    <h2>Before you submit</h2>
+    <ul>
+      <li>Are all panels on one reference, and does the legend name it?</li>
+      <li>Is the same structure the same colour in every panel?</li>
+      <li>Does the legend give the PDB IDs and chains?</li>
+      <li>Are the differences you describe visible from this direction? If not, use a second view of all structures and not a special angle for one.</li>
+      <li>Are the representation, transparency and lighting the same throughout? Reviews of molecular graphics make the point that each representation emphasizes some features and hides others [@odonoghue2010].</li>
+    </ul>
+  </section>
+</GuideLayout>

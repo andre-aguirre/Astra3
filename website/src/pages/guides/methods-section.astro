@@ -1,0 +1,73 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Run from '../../components/Run.astro';
+---
+<GuideLayout slug="methods-section" image="guides/adk-overlay.webp">
+  <div class="answer"><p><strong>Short answer.</strong> State the PDB IDs and chains, which atoms were compared, how residues were paired, the program and its version, whether outliers were rejected, and how many pairs the final RMSD covers. If any of these is missing, a careful reader can follow your description exactly and obtain a different number.</p></div>
+
+  <section id="problem">
+    <h2>One pair of structures, four correct answers</h2>
+    <p>“Structures were aligned in PyMOL” is a familiar sentence. Here is what it leaves open, using two structures of adenylate kinase, 1AKE (closed) and 4AKE (open), chain A of each.</p>
+    <div class="tw"><table class="t"><thead><tr><th>What was done</th><th>Pairs in the RMSD</th><th>RMSD</th></tr></thead><tbody>
+      <tr><td>All Cα atoms, nothing rejected</td><td>214 of 214</td><td>7.13 Å</td></tr>
+      <tr><td>All matching atoms, PyMOL <code>align</code> defaults</td><td>1,135 of 1,656</td><td>2.07 Å</td></tr>
+      <tr><td>Cα atoms, PyMOL <code>align</code> defaults</td><td>140 of 214</td><td>1.67 Å</td></tr>
+      <tr><td>Cα atoms, ChimeraX <code>matchmaker</code> defaults</td><td>112 of 214</td><td>1.08 Å</td></tr>
+    </tbody></table></div>
+    <p>All four are right. Each could be printed as “the RMSD between 1AKE and 4AKE”, and a reader who obtained another of them would reasonably conclude that somebody had made a mistake. The values differ because the programs set aside different numbers of outliers, meaning pairs of atoms that remain far apart after the fit, and because two of the runs kept side chains or distant pairs that the others did not.</p>
+  </section>
+
+  <section id="checklist">
+    <h2>What to report</h2>
+    <div class="tw"><table class="t"><thead><tr><th>Item</th><th>Example</th><th>Why it is needed</th></tr></thead><tbody>
+      <tr><td>Entries</td><td>1AKE, 2.0 Å; 4AKE, 2.2 Å</td><td>Identifies the data and its quality</td></tr>
+      <tr><td>Chains</td><td>Chain A of each</td><td>Copies within one entry can differ</td></tr>
+      <tr><td>Atoms</td><td>Cα only</td><td>Side chains raise the value and the count</td></tr>
+      <tr><td>Residue pairing</td><td>Sequence alignment, BLOSUM62</td><td>Decides which atoms are compared</td></tr>
+      <tr><td>Reference</td><td>4AKE</td><td>Every other structure is placed on it</td></tr>
+      <tr><td>Outlier rejection</td><td>5 cycles, 2.0 × RMSD</td><td>The largest single effect in the table above</td></tr>
+      <tr><td>Coverage</td><td>140 of 214 residues</td><td>Shows how much of the protein the RMSD describes</td></tr>
+      <tr><td>Software</td><td>PyMOL 3.1.6.1</td><td>Defaults change between versions</td></tr>
+      <tr><td>Files</td><td>mmCIF, retrieved 19 December 2026</td><td>Entries are occasionally revised</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="example">
+    <h2>An example to adapt</h2>
+    <blockquote>
+      <p>Chain A of <i>E. coli</i> adenylate kinase in its ligand-bound (PDB ID 1AKE, 2.0 Å) and ligand-free (4AKE, 2.2 Å) forms was superposed in PyMOL 3.1.6.1 with the <code>align</code> command, using Cα atoms and 4AKE as the reference. With outliers rejected (five cycles, cutoff 2.0 × RMSD), the RMSD was 1.67 Å over 140 of 214 residues. Without rejection it was 7.13 Å over all 214, the difference arising from movement of the lid and AMP-binding domains.</p>
+    </blockquote>
+    <p>It is not exciting, and it is not supposed to be. It contains every setting needed to repeat the calculation, and it tells the reader something about the enzyme as well. Cite the entries by their primary papers where you can, here [@muller1992,muller1996], and cite the software as you would any other source [@smith2016]. ChimeraX, for example, asks for its current paper [@meng2023].</p>
+    <Run items={[
+      ['2.07 Å', 'OVERLAY 1AKE 4AKE -alwaysreduce', 'The RMSD and the number of pairs it covers are in the report.'],
+      ['Methods text', 'OVERLAY 1AKE 4AKE 1ANK 2ECK -alwaysreduce -csv', 'The text is saved as <code>Methods.txt</code> in the run’s Session folder.'],
+    ]} />
+  </section>
+
+  <section id="why">
+    <h2>Why this is worth an extra paragraph</h2>
+    <p>In a survey of 1,576 researchers, more than 70% had tried and failed to reproduce another scientist’s experiments, and more than half had failed to reproduce their own [@baker2016]. The second number is the one to keep in mind while writing. The stranger who needs your methods section in two years is often you.</p>
+    <p>Structural biology has its own cautionary tale. In 2006 a group retracted five papers on membrane transporters after finding that an in-house program had reversed a sign while processing the diffraction data [@chang2006,miller2006]. The software had done precisely what it was written to do, which is the trouble with software.</p>
+    <p>Current guidance for computational work can be summarized in a sentence: record how every result was produced, keep the exact program versions, and avoid manual steps where possible [@sandve2013]. Data should also be findable and reusable by somebody who cannot ask you about it [@wilkinson2016].</p>
+  </section>
+
+  <section id="collect">
+    <h2>How to collect the details</h2>
+    <p><b>In PyMOL,</b> <code>align</code> prints the number of atoms rejected in each cycle and the final RMSD with its atom count. Copy both. <code>print(cmd.get_version()[0])</code> gives the version. Working from a script instead of the mouse means the script is the record.</p>
+    <p><b>In ChimeraX,</b> the Log keeps every command and its parameters, including the cutoff and the count before and after pruning. Save it with <code>log save session.html</code>.</p>
+    <p><b>In Astra3,</b> every run writes a file named <code>Methods.txt</code> that states the entries, resolutions, chains kept and removed, pairing, rejection settings, software versions, retrieval date and references. This is part of the one from our adenylate kinase run, with its reference numbers removed:</p>
+    <blockquote><p>1AKE, 1ANK and 2ECK were superposed onto 4AKE (automatically selected as the structure with the fewest bound ligands (0)) by least-squares fitting of matching protein atoms in residues paired by sequence alignment of the chains’ full sequences, […] with up to 5 cycles rejecting atom pairs further apart than 2.0 × RMSD. RMSD values are reported over the atoms retained.</p></blockquote>
+    <p>The report also records the exact command and a checksum of every coordinate file, so a later run can be shown to have used the same data. When we repeated this comparison on PyMOL, on ChimeraX and on Astra3’s own engine, the RMSDs agreed to within a millionth of an ångström.</p>
+  </section>
+
+  <section id="judgement">
+    <h2>What no program can write for you</h2>
+    <ul>
+      <li><b>Why these structures.</b> If you chose four entries out of 29, say how.</li>
+      <li><b>Why this reference.</b> A default is a reason, but a thin one.</li>
+      <li><b>What you left out.</b> Structures that were tried and set aside belong in the text or the supplement.</li>
+      <li><b>What the number means.</b> An RMSD is a distance. The interpretation is yours, and so is the responsibility for it, whichever program drafted the paragraph.</li>
+    </ul>
+    <p>Read any generated text against what you did before submitting it. Astra3’s own file ends by asking you to do so.</p>
+  </section>
+</GuideLayout>

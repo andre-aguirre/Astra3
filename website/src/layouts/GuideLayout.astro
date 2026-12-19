@@ -64,7 +64,7 @@ const jsonLd = {
           {refs.map((r, i) => <li id={`ref-${i + 1}`}>{r.authors} ({r.year}). {r.title}. <i>{r.where}</i>. <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noopener">doi:{r.doi}</a></li>)}
         </ol>
         <p class="guide-next">Astra3 is a free, open-source app for {platformNames} that runs the comparisons in these guides and writes the report. <a href={u('/download')}>Download it</a> or <a href={u('/docs')}>read the documentation</a>.</p>
-        {related.length > 0 && <p class="guide-next">Read next: {related.map((s, i) => <Fragment>{i > 0 && ' · '}<a href={u(`/guides/${s}/`)}>{guide(s).title}</a></Fragment>)}</p>}
+        {related.length > 0 && <p class="guide-next">Read next: {related.map((s, i) => <Fragment>{i > 0 && ' | '}<a href={u(`/guides/${s}/`)}>{guide(s).title}</a></Fragment>)}</p>}
       </section>
     </div>
   </DocumentationLayout>

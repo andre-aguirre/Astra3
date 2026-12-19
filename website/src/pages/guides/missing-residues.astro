@@ -1,0 +1,81 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Run from '../../components/Run.astro';
+import Fig from '../../components/Fig.astro';
+const parts = [{ a: 1, b: 13 }, { a: 14, b: 373, on: true }, { a: 374, b: 468 }, { a: 469, b: 486, on: true }, { a: 487, b: 521 }];
+const x = (r: number) => 10 + ((r - 1) / 521) * 700;
+---
+<GuideLayout slug="missing-residues" image="guides/aui-front.webp">
+  <div class="answer"><p><strong>Short answer.</strong> Missing residues are amino acids that belong to the protein but have no coordinates in the file, so the model stops at one residue and starts again further along the chain. They were in the crystal, but they were too mobile or too disordered to be seen. A PDB file lists them under <code>REMARK 465</code>, and an mmCIF file under <code>_pdbx_unobs_or_zero_occ_residues</code>. A gap matters when it lies near the site you care about, or when you are treating the last visible residue as the end of the protein.</p></div>
+
+  <section id="example">
+    <h2>The example: calcineurin</h2>
+    <p>Calcineurin is the phosphatase blocked by the immunosuppressants cyclosporin A and FK506. PDB entry 1AUI is the human enzyme at 2.1 Å resolution [@kissinger1995], and the paper describes it, correctly, as full-length. The catalytic subunit, chain A, has 521 residues. Coordinates exist for 378 of them.</p>
+    <figure class="chart"><div class="box"><div class="plot">
+      <svg viewBox="0 0 720 112" role="img" aria-label="Residues of calcineurin chain A that have coordinates in 1AUI: 14 to 373 and 469 to 486 are visible, the other 143 are missing.">
+        {parts.map((p) => <rect x={x(p.a)} y="34" width={x(p.b + 1) - x(p.a) - 2} height="26" rx="3" fill={p.on ? '#AB7ADF' : 'none'} stroke={p.on ? 'none' : '#ABB3C0'} stroke-dasharray={p.on ? undefined : '4 3'}><title>{`Residues ${p.a} to ${p.b}: ${p.on ? 'visible' : 'missing'} (${p.b - p.a + 1})`}</title></rect>)}
+        <text x={x(194)} y="22" text-anchor="middle" class="t1">14 to 373, visible</text>
+        <text x={x(421)} y="22" text-anchor="middle" class="t1">374 to 468, missing</text>
+        {[1, 100, 200, 300, 400, 521].map((t) => <text x={x(t)} y="80" text-anchor={t === 1 ? 'start' : t === 521 ? 'end' : 'middle'} class="t2">{t}</text>)}
+        <text x="360" y="104" text-anchor="middle" class="t1">Residue of chain A</text>
+      </svg></div></div>
+      <figcaption><b>Figure 1.</b> What is visible in chain A of 1AUI. Filled blocks have coordinates and dashed ones do not: 1 to 13, 374 to 468, and 487 to 521, or 143 residues in all (27%).</figcaption></figure>
+    <p>Astra3 reports the same three gaps on PyMOL, on ChimeraX and on its own engine, from either file format, and they match the list in the entry itself.</p>
+    <p>In a picture, a gap is easy to overlook, because the program simply stops drawing in one place and begins again in another.</p>
+    <Fig n={2} images={[{ src: 'guides/aui-front.webp', alt: 'Ribbon model of calcineurin chain A in white. A long helix ends in empty space. A dashed yellow line, labelled 95 missing residues, 374 to 468, runs from its end to a short separate red helix, the C-terminus. The N-terminus is green.', w: 1400, h: 1110 }]}>Chain A of 1AUI on its own. The white chain stops at residue 373, at the far end of the long helix, and resumes at residue 469 as the short red piece. The two belong to one continuous protein. The dashed line stands in for the 95 residues between them, which are not in the file, and it does not show where they are.</Fig>
+  </section>
+
+  <section id="why">
+    <h2>Why they are missing</h2>
+    <p>A crystal structure is an average over a very large number of molecules. Where every copy holds the same shape, the electron density is sharp and atoms can be placed in it. Where each copy holds a different shape, the density smears out until there is nothing to build into. The absence is therefore information: that part of the chain had no single position to report.</p>
+    <p>In calcineurin, the long gap has since been explained. The 95 missing residues match the length and position of the regulatory domain, which is unstructured on its own and folds when calmodulin binds to it [@rumi2012]. The crystallographers had not mislaid it. It had not yet taken a shape.</p>
+    <p>This is the ordinary state of affairs. Missing stretches have been found in the large majority of protein crystal structures [@djinovic2015], and an earlier survey found the complete sequence visible for only about 7% of proteins [@legall2007]. The complete structure is the exception, and the figure legend is seldom in a hurry to mention it.</p>
+    <Run items={[
+      ['Figures 1 and 2', '1AUI', 'The missing ranges are listed for each chain in the report. Figure 2 was drawn in PyMOL from the saved session, showing chain A alone, with the dashed line, colours and labels added.'],
+    ]} />
+  </section>
+
+  <section id="find">
+    <h2>How to find them</h2>
+    <h3>In the file</h3>
+    <p>Open the PDB file in any text editor and search for <code>REMARK 465</code>, or search the mmCIF file for <code>_pdbx_unobs_or_zero_occ_residues</code>. Residues that are present but lack some side-chain atoms are listed separately, under <code>REMARK 470</code>.</p>
+    <h3>In PyMOL</h3>
+<pre><code>{`fetch 1aui
+set seq_view, 1
+count_atoms (q=0)`}</code></pre>
+    <p>Missing residues appear greyed out in the sequence bar. The count on the last line is 242, and it deserves a word of explanation. When PyMOL reads an mmCIF file, it adds an invisible placeholder atom for each missing residue, 147 here across both chains. The other 95 atoms are real entries in the file with an occupancy of zero, discussed below.</p>
+    <h3>In ChimeraX</h3>
+    <p>Type <code>open 1aui</code>. Gaps within a chain are drawn as dashed lines, which is a good habit that more figures could adopt.</p>
+    <h3>In Astra3</h3>
+    <p>Run the ID in <b>Single Structure</b>. The report gives the missing ranges for every chain, as in “374-468”, beside the resolution and validation scores. <b>Related Structures</b> does this across every entry of the same protein and flags those with unmodelled residues, which helps when you are looking for one that shows the part you need.</p>
+  </section>
+
+  <section id="visible">
+    <h2>Present is not the same as certain</h2>
+    <p>Two further signs tell you how much to trust the residues that do have coordinates.</p>
+    <p><b>The B-factor</b> describes how spread out an atom is around its position. Converted into distance, a Cα atom with a B-factor of 35 Å<sup>2</sup>, the average in 1AUI, is displaced by about 0.7 Å in any one direction. On either side of the long gap, Ser373 has a value of 212 Å<sup>2</sup> and Ser469 one of 175 Å<sup>2</sup>, which correspond to about 1.6 and 1.5 Å. Extreme values beside a gap are typical [@djinovic2015], and above 100 Å<sup>2</sup> an atom’s position may be largely speculative [@carugo2018]. Raw B-factors are not comparable between entries, although normalized ones can be [@ramos2022].</p>
+    <p><b>Zero occupancy</b> means that the atom was placed by geometry, not by evidence. In 1AUI, 95 atoms in 33 residues are marked this way, beginning with the end of the Lys19 side chain. They look entirely ordinary on screen. To find them in PyMOL, load the PDB file with <code>fetch 1aui, type=pdb</code>, which keeps the placeholders out of the way, and type <code>select guessed, (q=0)</code>.</p>
+  </section>
+
+  <section id="matters">
+    <h2>When a gap matters</h2>
+    <div class="tw"><table class="t"><thead><tr><th>You are</th><th>Does the gap matter?</th></tr></thead><tbody>
+      <tr><td>Studying a site far from the gap</td><td>Usually not. Mention it and continue.</td></tr>
+      <tr><td>Studying a site beside the gap</td><td>Yes. The missing loop may cover the site, and its neighbours are the least certain atoms in the model.</td></tr>
+      <tr><td>Choosing where to attach a tag</td><td>Yes. In 1AUI the last visible residue of chain A is 486, and the protein continues for another 35.</td></tr>
+      <tr><td>Running a simulation</td><td>Yes. Two loose ends where there should be a loop will behave like two loose ends.</td></tr>
+      <tr><td>Comparing two structures</td><td>Check that both show the same residues, since only shared ones can be compared.</td></tr>
+    </tbody></table></div>
+    <p>The same caution applies to the word “terminus” in any program. Astra3 marks the first and last ten <em>resolved</em> residues of each chain, so in 1AUI its C-terminus is residues 477 to 486, and the report lists the 35 that follow as missing.</p>
+  </section>
+
+  <section id="fix">
+    <h2>What to do about it</h2>
+    <ul>
+      <li><b>Look for another entry.</b> A different crystal form, a bound partner or a different ligand can hold a loop still.</li>
+      <li><b>Check whether the residues were ever there.</b> Missing residues appear in the entry’s sequence. If yours do not, the construct was made without them, and no amount of density would have helped.</li>
+      <li><b>Treat a predicted loop as a hypothesis.</b> A model from AlphaFold can fill the space, but predictions do not replace experimental evidence [@terwilliger2024], and a disordered region has no single correct answer to predict.</li>
+      <li><b>Say so in the figure.</b> A dashed line and a sentence in the legend are enough.</li>
+    </ul>
+  </section>
+</GuideLayout>
