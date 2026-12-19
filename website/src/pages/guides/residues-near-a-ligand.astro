@@ -28,7 +28,7 @@ import Fig from '../../components/Fig.astro';
     <h2>The residue that is missing from the list</h2>
     <p>Streptavidin works as a tetramer [@hendrickson1989], yet 1STP contains a single subunit. This is normal. A crystallographic entry stores the smallest piece from which the crystal can be rebuilt, the asymmetric unit, and leaves the remainder to symmetry. It is an economical arrangement, and an excellent way to overlook a tryptophan.</p>
     <Fig n={1} images={[{ src: 'guides/biotin-site.webp', alt: 'The biotin-binding site of streptavidin. Biotin sits among the side chains of one subunit, in lavender, while tryptophan 120 of a neighbouring subunit, in gold, reaches in from the side.', w: 1400, h: 1081 }]}>The biotin site in 1STP with the neighbouring subunit (gold) rebuilt from crystal symmetry. Trp120 belongs to that neighbour, so a search of the standard file cannot find it. Drawn in PyMOL.</Fig>
-    <p>The tryptophan in question, Trp120, reaches across from the next subunit and touches the biotin. It is not a minor contact. When it was replaced with phenylalanine, the protein still formed tetramers and still bound one biotin per subunit, but its affinity fell to roughly 10<sup>8</sup> M<sup>−1</sup>, a substantial loss for streptavidin [@sano1995]. Searching the full assembly instead of the asymmetric unit finds 17 residues, and the seventeenth is Trp120.</p>
+    <p>The tryptophan in question, Trp120, reaches across from the next subunit and touches the biotin. When it was replaced with phenylalanine, the protein still formed tetramers and still bound one biotin per subunit, but its affinity fell to roughly 10<sup>8</sup> M<sup>−1</sup>, a substantial loss for streptavidin [@sano1995]. Searching the full assembly instead of the asymmetric unit finds 17 residues, and the seventeenth is Trp120.</p>
     <p>The assembly listed in an entry is itself an interpretation, proposed by the authors, by software, or by both. Automatic assignment from the crystal has been reported to succeed 80 to 90% of the time [@krissinel2007], so confirm it against the paper when the site lies between two subunits.</p>
     <Run items={[
       ['Table 1', '1STP -csv', 'The table appears in the report and is saved as <code>Ligand_Environment.csv</code>, ready for a spreadsheet.'],
@@ -42,7 +42,7 @@ import Fig from '../../components/Fig.astro';
 select near, byres (polymer within 4 of resn BTN)
 iterate near and name CA, print(chain, resi, resn)
 distance polar, resn BTN and elem N+O, polymer and elem N+O, 3.5`}</code></pre>
-    <p>The parentheses matter. <code>byres</code> widens the selection from the atoms that are close to the whole residues that own them, so it has to act on the finished distance search.</p>
+    <p>Keep the parentheses. <code>byres</code> widens the selection from the atoms that are close to the whole residues that own them, so it has to act on the finished distance search.</p>
     <p>For the biological assembly:</p>
 <pre><code>{`delete all
 set assembly, 1
@@ -72,7 +72,7 @@ info residues sel`}</code></pre>
 
   <section id="cutoff">
     <h2>Which cutoff to use</h2>
-    <p>A cutoff is a convention, not a measurement. For the biotin in 1STP, changing it has this effect:</p>
+    <p>The cutoff is a convention. For the biotin in 1STP, changing it has this effect:</p>
     <div class="tw"><table class="t"><thead><tr><th>Cutoff</th><th>Residues found in chain A</th></tr></thead><tbody>
       <tr><td>3.5 Å</td><td>10</td></tr><tr><td>4.0 Å</td><td>16</td></tr><tr><td>4.5 Å</td><td>16</td></tr><tr><td>5.0 Å</td><td>17</td></tr>
     </tbody></table></div>

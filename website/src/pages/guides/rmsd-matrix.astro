@@ -7,7 +7,7 @@ import adk from '../../lib/adk.json';
 const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
 ---
 <GuideLayout slug="rmsd-matrix" image="guides/adk-overlay.webp">
-  <div class="answer"><p><strong>Short answer.</strong> Superpose every pair of structures on matching Cα atoms, record the RMSD for each pair, and write down whether outliers were rejected. That last part is not a formality. For the two structures at the centre of this guide, the same software gives 7.13 Å with every residue counted and 1.67 Å at its default settings, because the default leaves out outliers. Here that is 74 of the 214 pairs, nearly all in the two parts of the enzyme that move.</p></div>
+  <div class="answer"><p><strong>Short answer.</strong> Superpose every pair of structures on matching Cα atoms, record the RMSD for each pair, and write down whether outliers were rejected. For the two structures at the centre of this guide, the same software gives 7.13 Å with every residue counted and 1.67 Å at its default settings, because the default leaves out outliers. Here that is 74 of the 214 pairs, nearly all in the two parts of the enzyme that move.</p></div>
 
   <section id="example">
     <h2>Four structures of one enzyme</h2>
@@ -26,19 +26,19 @@ const pts = (v: number[]) => adk.res.map((r, i) => [r, v[i]]);
     <h2>The RMSD matrix</h2>
     <p>With all 214 Cα atoms counted, the answer is what the picture visualizes: three structures (yellow, blue and green in Figure 1) that agree to within half an ångström, and one that does not (grey in Figure 1).</p>
     <p class="tcap"><b>Table 1.</b> Cα RMSD in Å over all 214 residues, chain A, no rejection.</p>
-    <div class="tw"><table class="t matrix"><thead><tr><th></th><th>1AKE</th><th>4AKE</th><th>1ANK</th><th>2ECK</th></tr></thead><tbody>
-      <tr><th>1AKE</th><td class="self">0</td><td class="hi">7.13</td><td class="lo">0.45</td><td class="lo">0.28</td></tr>
-      <tr><th>4AKE</th><td class="hi">7.13</td><td class="self">0</td><td class="hi">7.12</td><td class="hi">7.20</td></tr>
-      <tr><th>1ANK</th><td class="lo">0.45</td><td class="hi">7.12</td><td class="self">0</td><td class="lo">0.46</td></tr>
-      <tr><th>2ECK</th><td class="lo">0.28</td><td class="hi">7.20</td><td class="lo">0.46</td><td class="self">0</td></tr>
+    <div class="tw"><table class="t matrix"><thead><tr><th scope="col"><span class="sr-only">Structure</span></th><th>1AKE</th><th>4AKE</th><th>1ANK</th><th>2ECK</th></tr></thead><tbody>
+      <tr><th scope="row">1AKE</th><td class="self">0</td><td class="hi">7.13</td><td class="lo">0.45</td><td class="lo">0.28</td></tr>
+      <tr><th scope="row">4AKE</th><td class="hi">7.13</td><td class="self">0</td><td class="hi">7.12</td><td class="hi">7.20</td></tr>
+      <tr><th scope="row">1ANK</th><td class="lo">0.45</td><td class="hi">7.12</td><td class="self">0</td><td class="lo">0.46</td></tr>
+      <tr><th scope="row">2ECK</th><td class="lo">0.28</td><td class="hi">7.20</td><td class="lo">0.46</td><td class="self">0</td></tr>
     </tbody></table></div>
     <p>Now the same four files with outlier rejection, which is the default in PyMOL’s <code>align</code> and in Astra3.</p>
     <p class="tcap"><b>Table 2.</b> Cα RMSD in Å after up to five cycles of rejecting pairs further apart than 2 × RMSD.</p>
-    <div class="tw"><table class="t matrix"><thead><tr><th></th><th>1AKE</th><th>4AKE</th><th>1ANK</th><th>2ECK</th></tr></thead><tbody>
-      <tr><th>1AKE</th><td class="self">0</td><td class="hi">1.67</td><td class="lo">0.33</td><td class="lo">0.26</td></tr>
-      <tr><th>4AKE</th><td class="hi">1.67</td><td class="self">0</td><td class="hi">1.82</td><td class="hi">1.63</td></tr>
-      <tr><th>1ANK</th><td class="lo">0.33</td><td class="hi">1.82</td><td class="self">0</td><td class="lo">0.37</td></tr>
-      <tr><th>2ECK</th><td class="lo">0.26</td><td class="hi">1.63</td><td class="lo">0.37</td><td class="self">0</td></tr>
+    <div class="tw"><table class="t matrix"><thead><tr><th scope="col"><span class="sr-only">Structure</span></th><th>1AKE</th><th>4AKE</th><th>1ANK</th><th>2ECK</th></tr></thead><tbody>
+      <tr><th scope="row">1AKE</th><td class="self">0</td><td class="hi">1.67</td><td class="lo">0.33</td><td class="lo">0.26</td></tr>
+      <tr><th scope="row">4AKE</th><td class="hi">1.67</td><td class="self">0</td><td class="hi">1.82</td><td class="hi">1.63</td></tr>
+      <tr><th scope="row">1ANK</th><td class="lo">0.33</td><td class="hi">1.82</td><td class="self">0</td><td class="lo">0.37</td></tr>
+      <tr><th scope="row">2ECK</th><td class="lo">0.26</td><td class="hi">1.63</td><td class="lo">0.37</td><td class="self">0</td></tr>
     </tbody></table></div>
     <p>Neither table is necessarily wrong. They answer different questions, which is why it is important to understand an analysis before running it. In Astra3, the note beside the matrix and the methods paragraph tell the reader how it was analysed, and therefore what the results suggest.</p>
   </section>
@@ -86,7 +86,7 @@ for a in names:
                    f"{b} and name CA", cycles=0, transform=0)[0]
         row.append(f"{rmsd:5.2f}")
     print(a, *row)`}</code></pre>
-    <p>Two habits are worth forming here. Keep one chain per structure, or a dimer will be matched in whichever arrangement the file happens to list. And select <code>name CA</code> explicitly, because plain <code>align 1ake, 4ake</code> uses side chains too and returns a third number, 2.07 Å over 1,135 atoms.</p>
+    <p>Keep one chain per structure, or a dimer will be matched in whichever arrangement the file happens to list. Select <code>name CA</code> explicitly as well, because plain <code>align 1ake, 4ake</code> uses side chains too and returns a third number, 2.07 Å over 1,135 atoms.</p>
   </section>
 
   <section id="chimerax">

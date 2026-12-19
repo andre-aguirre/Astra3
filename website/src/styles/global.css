@@ -196,7 +196,7 @@ footer{border-top:1px solid var(--line-0);padding-block:56px 40px;background:var
 .mol-pick button:active{transform:scale(.98)}
 .mol-pick b{font:500 15px/1.2 var(--font-mono)}
 .mol-pick button[aria-pressed="true"]{background:var(--accent-wash);color:var(--accent-bright)}
-.hero-plate .icon-btn{color:var(--text-0)}
+.hero-plate .icon-btn{margin-left:auto;color:var(--text-0)}
 @media (hover:hover) and (pointer:fine){
   .mol-pick button:not([aria-pressed="true"]):hover,.hero-plate .icon-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 }
@@ -344,7 +344,7 @@ dialog.lightbox::backdrop{background:rgba(8,10,13,.92)}
 .cmds .wait .prompt{opacity:0}
 .cmds .u{visibility:hidden}
 /* The caret takes no room, so typing never moves a character */
-.caret{display:inline-block;width:.55em;height:1.1em;margin-right:-.55em;vertical-align:-.2em;background:var(--accent);animation:blink 1s steps(1) infinite}
+.caret{display:inline-block;width:.55em;height:1.1em;margin-right:-.55em;vertical-align:-.2em;background:var(--accent);animation:blink 1s steps(1) 4}
 @keyframes blink{50%{opacity:0}}
 .cmds .icon-btn{grid-column:2;grid-row:1/span 2}
 .copy-ic{display:grid}
@@ -481,10 +481,13 @@ dialog.lightbox::backdrop{background:rgba(8,10,13,.92)}
 .flow.s4 ul:first-of-type span{color:#E0D6EE}
 .flow .line{stroke:rgba(201,184,228,.5);stroke-width:1.5}
 .flow .pulse{stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:16 calc(var(--len)*1px + 32px);stroke-dashoffset:17px;opacity:0}
+.flow .motion{position:absolute;left:8px;bottom:8px;width:32px;height:32px;color:#CDBFE2}
+.flow .motion svg{position:static;width:16px;height:16px}
 .flowing .pulse{animation:pulse 3.6s linear calc(var(--step)*.62s) infinite}
+[data-still] .pulse{animation-play-state:paused}
 @keyframes pulse{0%{stroke-dashoffset:17px;opacity:0}3%{opacity:1}20%{stroke-dashoffset:calc(var(--len)*-1px);opacity:1}21%,100%{stroke-dashoffset:calc(var(--len)*-1px);opacity:0}}
 @media (max-width:960px){
-  .flow.s4{grid-template-columns:minmax(0,1fr);gap:48px 0;padding:16px}
+  .flow.s4{grid-template-columns:minmax(0,1fr);gap:48px 0;padding:16px 16px 48px}
   .flow.s4 ul[data-head]::before{display:none}
   .flow.s4 ul:nth-of-type(odd){grid-template-columns:repeat(3,minmax(0,1fr))}
   .flow.s4 ul:nth-of-type(odd) li{align-content:start;padding:9px 4px;font-size:14px;text-align:center}
@@ -667,8 +670,9 @@ table.t td + td{color:var(--text-1)}
 .guide table.matrix td.lo{background:rgba(171,122,223,.10)}
 .guide table.matrix td.self{color:var(--text-2)}
 .tcap{font-size:14.5px;color:var(--text-2)}
-.chart .plot{position:relative;min-width:560px}
-.chart .box{overflow-x:auto}
+.chart .plot{position:relative}
+.chart .plot.narrow{display:none;max-width:380px;margin-inline:auto}
+@media (max-width:720px){.chart .box{padding:14px 12px 10px}.chart .plot.wide{display:none}.chart .plot.narrow{display:block}}
 .chart .t1{fill:var(--text-1);font-size:13px}
 .chart .t2{fill:var(--text-2);font-size:12.5px}
 .guide :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
@@ -700,7 +704,7 @@ table.t td + td{color:var(--text-1)}
 /* ---------- 10 Reduced motion: movement goes, colour and opacity feedback stays ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .flow .pulse{display:none}
+  .flow .pulse,.flow .motion{display:none}
   @view-transition{navigation:none}
   .btn:active,.icon-btn:active,.seg button:active,.mol-pick button:active{transform:none}
   .go svg,.mobile-menu,.mobile-menu.open,dialog.lightbox,dialog.lightbox[open],.copy-ic svg,.disc summary::after,.run summary::before,.docnav-m summary::after,.menu-btn path{transition-property:opacity,visibility}

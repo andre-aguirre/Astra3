@@ -9,7 +9,7 @@ import { u } from '../lib/url';
 const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch'], ['related', 'Related Structures'], ['formats', 'PDB and mmCIF'], ['reports', 'Reports'], ['viewer', '3D viewer'], ['pymol', 'Engines']];
 ---
 <BaseLayout title="Features · Astra3" description="OVERLAY, TERMINI, BATCH, Related Structures, PDB/mmCIF, structured reports and the analysis engines: what Astra3 measures, renders and reports." current="features">
-<header class="page-head mid"><div class="wrap"><h1>What Astra3 measures, renders and reports.</h1><p class="lede">Every capability below is described from the application itself. Renders and screenshots are from Astra3; diagrams are schematic.</p></div></header>
+<header class="page-head mid"><div class="wrap"><h1>What Astra3 measures, renders and reports.</h1><p class="lede">The renders and screenshots are from Astra3, and the diagrams are schematic.</p></div></header>
   <nav class="jump" aria-label="Features on this page"><div class="wrap">{jump.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div></nav>
   <div class="wrap">
     <section class="feat" id="overlay">
@@ -93,7 +93,7 @@ const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch']
     </section>
     <section class="feat" id="reports">
       <div class="txt">
-        <h2>One analysis, four consistent exports.</h2>
+        <h2>Four exports from one analysis.</h2>
         <p><span class="mono">Astra3_Report.html</span>, <span class="mono">Protein_Information.txt</span> and a machine-readable <span class="mono">Astra3_Report.json</span> are written for every run; CSV, also machine-readable, is opt-in with <span class="mono">-csv</span>. Unavailable values are JSON <span class="mono">null</span>, so tooling can tell "unknown" from a real number.</p>
         <p>Reports cover structure quality, chains and <a href={u('/guides/missing-residues/')}>missing residues</a>, sequence, ligands and <a href={u('/guides/residues-near-a-ligand/')}>binding-site residues</a>, a HETATM audit, disulfides, and, new in 1.9.0, wwPDB validation outliers, the UniProt reference with declared mutations, and Pfam, CATH, ECOD and SCOP domains in the structure's own numbering.</p>
         <a class="go" href={u('/docs#reports')}>Reports documentation <Fragment set:html={ICON.arrow} /></a>

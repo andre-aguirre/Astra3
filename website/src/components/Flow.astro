@@ -4,6 +4,7 @@
  * source to target. The lines are measured from the boxes themselves, so they
  * meet them at every width, left to right or, on a phone, top to bottom.
  */
+import MotionButton from './MotionButton.astro';
 interface Node { name: string; sub?: string }
 /** `heads` names each stage; shown while the stages run left to right. */
 interface Props { label: string; stages: Node[][]; heads?: string[] }
@@ -12,6 +13,7 @@ const { label, stages, heads } = Astro.props;
 <div class:list={['flow', `s${stages.length}`]} role="group" aria-label={label} data-flow>
   <svg fill="none" aria-hidden="true"></svg>
   {stages.map((nodes, i) => <ul aria-label={heads?.[i]} data-head={heads?.[i]}>{nodes.map((n) => <li><b>{n.name}</b>{n.sub && <span>{n.sub}</span>}</li>)}</ul>)}
+  <MotionButton />
 </div>
 <script>
   type Pt = [x: number, y: number];

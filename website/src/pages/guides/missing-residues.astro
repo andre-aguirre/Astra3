@@ -3,7 +3,8 @@ import GuideLayout from '../../layouts/GuideLayout.astro';
 import Run from '../../components/Run.astro';
 import Fig from '../../components/Fig.astro';
 const parts = [{ a: 1, b: 13 }, { a: 14, b: 373, on: true }, { a: 374, b: 468 }, { a: 469, b: 486, on: true }, { a: 487, b: 521 }];
-const x = (r: number) => 10 + ((r - 1) / 521) * 700;
+// Drawn twice, for wide and for narrow screens, so the text keeps a readable size on a phone.
+const strips = [false, true].map((small) => ({ small, W: small ? 300 : 720, x: (r: number) => +(10 + ((r - 1) / 521) * (small ? 280 : 700)).toFixed(1) }));
 ---
 <GuideLayout slug="missing-residues" image="guides/aui-front.webp">
   <div class="answer"><p><strong>Short answer.</strong> Missing residues are amino acids that belong to the protein but have no coordinates in the file, so the model stops at one residue and starts again further along the chain. Usually they were in the crystal, but too mobile or too disordered to be seen. A PDB file lists them under <code>REMARK 465</code>, and an mmCIF file under <code>_pdbx_unobs_or_zero_occ_residues</code>. A gap matters when it lies near the site you care about, or when you are treating the last visible residue as the end of the protein.</p></div>
@@ -11,14 +12,14 @@ const x = (r: number) => 10 + ((r - 1) / 521) * 700;
   <section id="example">
     <h2>The example: calcineurin</h2>
     <p>Calcineurin is the phosphatase blocked by the immunosuppressants cyclosporin A and FK506. PDB entry 1AUI is the human enzyme at 2.1 Å resolution [@kissinger1995], and the paper describes it, correctly, as full-length. The catalytic subunit, chain A, has 521 residues. Coordinates exist for 378 of them.</p>
-    <figure class="chart"><div class="box"><div class="plot">
-      <svg viewBox="0 0 720 112" role="img" aria-label="Residues of calcineurin chain A that have coordinates in 1AUI: 14 to 373 and 469 to 486 are visible, the other 143 are missing.">
+    <figure class="chart"><div class="box">{strips.map(({ small, W, x }) => <div class:list={['plot', small ? 'narrow' : 'wide']}>
+      <svg viewBox={`0 0 ${W} 112`} role="img" aria-label="Residues of calcineurin chain A that have coordinates in 1AUI: 14 to 373 and 469 to 486 are visible, the other 143 are missing.">
         {parts.map((p) => <rect x={x(p.a)} y="34" width={x(p.b + 1) - x(p.a) - 2} height="26" rx="3" fill={p.on ? '#AB7ADF' : 'none'} stroke={p.on ? 'none' : '#ABB3C0'} stroke-dasharray={p.on ? undefined : '4 3'}><title>{`Residues ${p.a} to ${p.b}: ${p.on ? 'visible' : 'missing'} (${p.b - p.a + 1})`}</title></rect>)}
         <text x={x(194)} y="22" text-anchor="middle" class="t1">14 to 373, visible</text>
         <text x={x(421)} y="22" text-anchor="middle" class="t1">374 to 468, missing</text>
         {[1, 100, 200, 300, 400, 521].map((t) => <text x={x(t)} y="80" text-anchor={t === 1 ? 'start' : t === 521 ? 'end' : 'middle'} class="t2">{t}</text>)}
-        <text x="360" y="104" text-anchor="middle" class="t1">Residue of chain A</text>
-      </svg></div></div>
+        <text x={W / 2} y="104" text-anchor="middle" class="t1">Residue of chain A</text>
+      </svg></div>)}</div>
       <figcaption><b>Figure 1.</b> What is visible in chain A of 1AUI. Filled blocks have coordinates and dashed ones do not: 1 to 13, 374 to 468, and 487 to 521, or 143 residues in all (27%).</figcaption></figure>
     <p>Astra3 reports the same three gaps on PyMOL, on ChimeraX and on its own engine, from either file format, and they match the list in the entry itself.</p>
     <p>In a picture, a gap is easy to overlook, because the program simply stops drawing in one place and begins again in another.</p>
@@ -28,8 +29,8 @@ const x = (r: number) => 10 + ((r - 1) / 521) * 700;
   <section id="why">
     <h2>Why they are missing</h2>
     <p>A crystal structure is an average over a very large number of molecules. Where every copy holds the same shape, the electron density is sharp and atoms can be placed in it. Where each copy holds a different shape, the density smears out until there is nothing to build into. The absence is therefore information: that part of the chain had no single position to report.</p>
-    <p>In calcineurin, the long gap has since been explained. The 95 missing residues match the length and position of the regulatory domain, which is unstructured on its own and folds when calmodulin binds to it [@rumi2012]. The crystallographers had not mislaid it. It had not yet taken a shape.</p>
-    <p>This is the ordinary state of affairs. Missing stretches have been found in the large majority of protein crystal structures [@djinovic2015]. An earlier survey found the complete natural sequence visible for only about 7% of proteins, a figure that also counts parts left out before crystallization [@legall2007]. The complete structure is the exception, and the figure legend is seldom in a hurry to mention it.</p>
+    <p>In calcineurin, the long gap has since been explained. The 95 missing residues match the length and position of the regulatory domain, which is unstructured on its own and folds when calmodulin binds to it [@rumi2012]. The crystallographers had not mislaid it; it had not yet taken a shape.</p>
+    <p>Missing stretches have been found in the large majority of protein crystal structures [@djinovic2015]. An earlier survey found the complete natural sequence visible for only about 7% of proteins, a figure that also counts parts left out before crystallization [@legall2007]. The complete structure is the exception, and the figure legend is seldom in a hurry to mention it.</p>
     <Run items={[
       ['Figures 1 and 2', '1AUI', 'The missing ranges are listed for each chain in the report. Figure 2 was drawn in PyMOL from the saved session, showing chain A alone, with the dashed line, colours and labels added.'],
     ]} />
@@ -43,7 +44,7 @@ const x = (r: number) => 10 + ((r - 1) / 521) * 700;
 <pre><code>{`fetch 1aui
 set seq_view, 1
 count_atoms (q=0)`}</code></pre>
-    <p>Missing residues appear greyed out in the sequence bar. The count on the last line is 242, and it deserves a word of explanation. When PyMOL reads an mmCIF file, it adds an invisible placeholder atom for each missing residue, 147 here across both chains. The other 95 atoms are real entries in the file with an occupancy of zero, discussed below.</p>
+    <p>Missing residues appear greyed out in the sequence bar. The count on the last line, 242, has two sources. When PyMOL reads an mmCIF file, it adds an invisible placeholder atom for each missing residue, 147 here across both chains. The other 95 atoms are real entries in the file with an occupancy of zero, discussed below.</p>
     <h3>In ChimeraX</h3>
     <p>Type <code>open 1aui</code>. Gaps within a chain are drawn as dashed lines, which is a good habit that more figures could adopt.</p>
     <h3>In Astra3</h3>

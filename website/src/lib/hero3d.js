@@ -44,10 +44,10 @@ function styleModel(viewer, model) {
 
 /**
  * Resolves to null when the viewer cannot run, so the caller can fall back.
- * Otherwise { select(i), toggle() }. Structures change by themselves until the
+ * Otherwise { select(i), play(on) }. Structures change by themselves until the
  * visitor picks one or pauses; after that the choice is theirs.
  */
-export async function initHero3D(host, { base, playing, onShow, onPlay }) {
+export async function initHero3D(host, { base, playing, onShow }) {
   if (!webglAvailable()) return null;
   const cache = {};
   const load = async (file) => {
@@ -93,7 +93,6 @@ export async function initHero3D(host, { base, playing, onShow, onPlay }) {
     draw(text, 0);
   } catch { return null; }
   host.classList.add('ready');
-  onPlay(playing);
   spin();
 
   const stopTour = () => clearInterval(timer);
@@ -109,6 +108,6 @@ export async function initHero3D(host, { base, playing, onShow, onPlay }) {
 
   return {
     select(i) { stopTour(); if (i !== index || !host.classList.contains('ready')) show(i); },
-    toggle() { playing = !playing; stopTour(); onPlay(playing); spin(); },
+    play(on) { if (on === playing) return; playing = on; stopTour(); spin(); },
   };
 }

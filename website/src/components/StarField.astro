@@ -1,15 +1,19 @@
 ---
-/** Sparse three-layer star field on a canvas: slow drift, parallax and twinkle at ~30 fps; a single static frame under reduced motion. */
+/**
+ * Sparse three-layer star field on a canvas: slow drift, parallax and twinkle at ~30 fps.
+ * It follows the pause button where a page has one, and elsewhere comes to rest within
+ * five seconds (WCAG 2.2.2). Under reduced motion it is a single static frame.
+ */
 ---
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
 <script>
+  import { onMoving, reduced as reduce } from '../lib/motion';
   const cv = document.getElementById('stars') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(2, devicePixelRatio || 1);
   type Star = { x: number; y: number; layer: number; r: number; ph: number; sp: number; gold: boolean };
-  let W = 0, H = 0, stars: Star[] = [];
+  let W = 0, H = 0, t = 0, stars: Star[] = [];
   function seed() {
     W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(160, (W * H) / 9000));
@@ -18,9 +22,9 @@
       return { x: Math.random() * W, y: Math.random() * H, layer, r: [0.5, 0.8, 1.2][layer], ph: Math.random() * 6.28, sp: 0.3 + Math.random() * 0.9, gold: Math.random() < 0.12 };
     });
   }
-  function draw(now: number) {
+  function draw() {
     ctx.clearRect(0, 0, W, H);
-    const t = now / 1000, sy = scrollY;
+    const sy = scrollY;
     for (const s of stars) {
       const par = [0.02, 0.05, 0.1][s.layer];
       const y = (((s.y - sy * par - t * par * 6) % H) + H) % H;
@@ -31,11 +35,26 @@
   }
   seed();
   // The canvas is as tall as the largest viewport, so a phone's address bar sliding away does not reseed it.
-  addEventListener('resize', () => { if (cv.clientWidth === W && cv.clientHeight === H) return; seed(); if (reduce) draw(0); });
-  if (reduce) draw(0);
+  addEventListener('resize', () => { if (cv.clientWidth === W && cv.clientHeight === H) return; seed(); draw(); });
+  if (reduce) draw();
   else {
-    let last = 0;
-    const loop = (now: number) => { if (now - last > 33) { draw(now); last = now; } requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
+    const settles = !document.querySelector('[data-motion]');
+    let raf = 0, last = 0, age = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = (now - last) / 1000;
+      if (dt < 0.033) return;
+      last = now; age += dt;
+      const rate = settles ? Math.max(0, Math.min(1, (4.5 - age) / 1.5)) : 1;
+      t += Math.min(dt, 0.1) * rate;
+      draw();
+      if (rate === 0) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    onMoving((on) => {
+      cancelAnimationFrame(raf); raf = 0;
+      if (on) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    });
+    // At rest, the stars still shift with the page as the reader scrolls it.
+    addEventListener('scroll', () => { if (!raf) requestAnimationFrame(draw); }, { passive: true });
   }
 </script>

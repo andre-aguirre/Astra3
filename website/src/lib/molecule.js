@@ -13,12 +13,12 @@ function makeTrace(){
 }
 export function initMolecule(cv, reduceMotion){
   const ctx = cv.getContext('2d'); const pts = makeTrace(); const N = pts.length;
-  let W=0, H=0, raf=0, t0 = performance.now(), mx = 0, my = 0, visible = true;
+  let W=0, H=0, raf=0, last = performance.now(), t = reduceMotion ? 0.6 : 0, playing = !reduceMotion, mx = 0, my = 0, visible = true;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  function size(){ const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-  size(); const ro = new ResizeObserver(size); ro.observe(cv);
+  function size(){ const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); if (!playing) frame(last); }
   function frame(now){
-    const t = reduceMotion ? 0.6 : (now - t0)/1000;
+    if (playing) t += Math.min(now - last, 100)/1000;
+    last = now;
     const ay = t*0.16 + scrollY*0.0022 + mx*0.35, ax = -0.35 + my*0.25 + Math.sin(t*0.1)*0.08;
     const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
     const S = Math.min(W,H)*0.46, ox = W/2, oy = H/2;
@@ -45,14 +45,16 @@ export function initMolecule(cv, reduceMotion){
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(q.x,q.y,6,0,7); ctx.fill();
       ctx.font = '500 14px "IBM Plex Mono", monospace'; ctx.fillStyle = '#EDEFF2'; ctx.fillText(l, q.x+10, q.y-9);
     });
-    if (!reduceMotion && visible) raf = requestAnimationFrame(frame);
+    if (playing && visible) raf = requestAnimationFrame(frame);
   }
-  const vis = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduceMotion){ cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } });
+  const run = () => { cancelAnimationFrame(raf); if (playing && visible) raf = requestAnimationFrame(frame); };
+  size(); const ro = new ResizeObserver(size); ro.observe(cv);
+  const vis = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
   vis.observe(cv);
   const fine = matchMedia('(pointer:fine)').matches;
   const mm = e => { mx = (e.clientX/innerWidth - .5); my = (e.clientY/innerHeight - .5); };
   if (fine && !reduceMotion) addEventListener('pointermove', mm, { passive:true });
   raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); vis.disconnect(); removeEventListener('pointermove', mm); };
+  return { play(on) { playing = on; last = performance.now(); run(); } };
 }
 

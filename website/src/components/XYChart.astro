@@ -8,29 +8,35 @@ interface Axis { min: number; max: number; ticks: number[]; label: string }
 interface Series { name: string; color: string; pts: number[][]; dots?: boolean; tag?: { x: number; y: number; text: string; anchor?: string }; names?: string[]; offsets?: number[][] }
 interface Props { n: number; title: string; x: Axis; y: Axis; series: Series[]; bands?: { from: number; to: number; label: string }[]; xName: string; unit: string; head?: string[]; rows?: (string | number)[][] }
 const { n, title, x, y, series, bands = [], xName, unit, head, rows } = Astro.props;
-const W = 720, H = 362, L = 46, R = 14, T = 48, B = 44;
-const px = (v: number) => +(L + ((v - x.min) / (x.max - x.min)) * (W - L - R)).toFixed(1);
-const py = (v: number) => +(H - B - ((v - y.min) / (y.max - y.min)) * (H - T - B)).toFixed(1);
-const data = { L, R, T, B, W, H, x: [x.min, x.max], xName, unit, series: series.map((s) => ({ name: s.name, color: s.color, dots: !!s.dots, names: s.names, p: s.pts.map(([a, b]) => [a, b, px(a), py(b)]) })) };
+// Drawn twice, for wide and for narrow screens, so the text keeps a readable size on a phone.
+const plots = [false, true].map((small) => {
+  const [W, H, L, R, T, B] = small ? [300, 300, 26, 8, 66, 44] : [720, 362, 46, 14, 48, 44];
+  const px = (v: number) => +(L + ((v - x.min) / (x.max - x.min)) * (W - L - R)).toFixed(1);
+  const py = (v: number) => +(H - B - ((v - y.min) / (y.max - y.min)) * (H - T - B)).toFixed(1);
+  const data = { L, R, T, B, W, H, xName, unit, series: series.map((s) => ({ name: s.name, color: s.color, dots: !!s.dots, names: s.names, p: s.pts.map(([a, b]) => [a, b, px(a), py(b)]) })) };
+  // On the narrow drawing the series names sit in a row above the plot instead of inside it.
+  const tags = series.filter((s) => s.tag).map((s, i) => ({ color: s.color, text: s.tag!.text, x: small ? 14 + i * 138 : px(s.tag!.x), y: small ? 37 : py(s.tag!.y) }));
+  return { small, W, H, L, R, T, B, px, py, data, tags };
+});
 ---
-<figure class="chart" data-xy={JSON.stringify(data)}>
+<figure class="chart">
   <div class="box">
-    <div class="plot">
+    {plots.map(({ small, W, H, L, R, T, B, px, py, data, tags }) => <div class:list={['plot', small ? 'narrow' : 'wide']} data-xy={JSON.stringify(data)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
         {bands.map((b) => <g><rect x={px(b.from)} y={T} width={px(b.to) - px(b.from)} height={H - T - B} fill="rgba(255,255,255,.045)" /><text x={(px(b.from) + px(b.to)) / 2} y={T - 9} text-anchor="middle" class="t2">{b.label}</text></g>)}
         {y.ticks.map((t) => <g><line x1={L} x2={W - R} y1={py(t)} y2={py(t)} class="grid" /><text x={L - 8} y={py(t) + 4} text-anchor="end" class="t2">{t}</text></g>)}
         {x.ticks.map((t) => <text x={px(t)} y={H - B + 18} text-anchor="middle" class="t2">{t}</text>)}
         <text x={(L + W - R) / 2} y={H - 6} text-anchor="middle" class="t1">{x.label}</text>
-        <text x={L - 34} y={14} class="t1">{y.label}</text>
+        <text x={Math.max(0, L - 34)} y={14} class="t1">{y.label}</text>
         <line class="cross" x1="0" x2="0" y1={T} y2={H - B} visibility="hidden" />
         {series.map((s) => s.dots
           ? s.pts.map(([a, b], i) => <g><circle cx={px(a)} cy={py(b)} r="5" fill={s.color} stroke="#161A20" stroke-width="2" />{s.names && <text x={px(a) + (s.offsets?.[i]?.[0] ?? 10)} y={py(b) + (s.offsets?.[i]?.[1] ?? 4)} class="t1" text-anchor={(s.offsets?.[i]?.[0] ?? 10) < 0 ? 'end' : 'start'}>{s.names[i]}</text>}</g>)
           : <path d={'M' + s.pts.map(([a, b]) => `${px(a)} ${py(b)}`).join('L')} fill="none" stroke={s.color} stroke-width="2" stroke-linejoin="round" />)}
-        {series.filter((s) => s.tag).map((s) => <g><circle cx={px(s.tag!.x) - 9} cy={py(s.tag!.y) - 4} r="4" fill={s.color} /><text x={px(s.tag!.x)} y={py(s.tag!.y)} class="t1">{s.tag!.text}</text></g>)}
+        {tags.map((g) => <g><circle cx={g.x - 9} cy={g.y - 4} r="4" fill={g.color} /><text x={g.x} y={g.y} class="t1">{g.text}</text></g>)}
       </svg>
       <div class="tip" hidden></div>
-    </div>
-    {head && rows && <details><summary>Show the numbers</summary><div class="tw"><table class="t"><thead><tr>{head.map((h) => <th>{h}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody></table></div></details>}
+    </div>)}
+    {head && rows && <details><summary>Show the numbers</summary><div class="tw"><table class="t"><thead><tr>{head.map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody></table></div></details>}
   </div>
   <figcaption><b>Figure {n}.</b> <slot /></figcaption>
 </figure>
@@ -43,7 +49,7 @@ const data = { L, R, T, B, W, H, x: [x.min, x.max], xName, unit, series: series.
   .chart summary{cursor:pointer;padding:8px 0}
 </style>
 <script>
-  for (const fig of document.querySelectorAll<HTMLElement>('figure[data-xy]')) {
+  for (const fig of document.querySelectorAll<HTMLElement>('.plot[data-xy]')) {
     const d = JSON.parse(fig.dataset.xy!);
     const svg = fig.querySelector('svg')!, tip = fig.querySelector<HTMLElement>('.tip')!, cross = fig.querySelector('.cross')!;
     const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };

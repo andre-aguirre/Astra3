@@ -2,7 +2,7 @@
 import PlatformButtons from './PlatformButtons.astro';
 import { CONFIG, windowsAvailable } from '../config';
 import Breaks from './Breaks.astro';
-import { ICON } from '../lib/icons';
+import MotionButton from './MotionButton.astro';
 import { STRUCTURES } from '../lib/hero3d.js';
 ---
 <section class="hero">
@@ -14,42 +14,38 @@ import { STRUCTURES } from '../lib/hero3d.js';
   </div>
   <div class="hero-plate" id="heroPlate">
     <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <p class="sr-only">A 3D model of a protein, drawn in grey with its N-terminus in green and its C-terminus in red.<span id="molPickNote"> The next three buttons choose which structure is shown.</span></p>
     <div class="mol" aria-hidden="true">
       <div id="molView" class="mol-view"></div>
       <canvas id="molCanvas" hidden></canvas>
     </div>
     <p class="hero-key"><span class="key"><i style="--k:var(--n-term)"></i>N-terminus</span><span class="key"><i style="--k:#EF4B3F"></i>C-terminus</span></p>
-    <div class="hero-ctl" id="molCtl">
-      <div class="mol-pick" role="group" aria-label="Structure shown">
+    <div class="hero-ctl">
+      <div class="mol-pick" id="molPick" role="group" aria-label="Structure shown">
         {STRUCTURES.map((s, i) => <button type="button" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{s.id}</b><span><Breaks>{s.name}</Breaks></span></button>)}
       </div>
-      <button class="icon-btn" id="molPlay" type="button" aria-label="Pause rotation"><span data-ic="pause" style="display:contents"><Fragment set:html={ICON.pause} /></span><span data-ic="play" hidden><Fragment set:html={ICON.play} /></span></button>
+      <MotionButton />
     </div>
   </div>
 </section>
 <script>
   import { initMolecule } from '../lib/molecule.js';
   import { initHero3D } from '../lib/hero3d.js';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  import { moving, onMoving, reduced } from '../lib/motion';
   const view = document.getElementById('molView')!;
   const canvas = document.getElementById('molCanvas') as HTMLCanvasElement;
-  const ctl = document.getElementById('molCtl')!;
-  const picks = [...ctl.querySelectorAll<HTMLButtonElement>('[data-i]')];
-  const play = document.getElementById('molPlay')!;
+  const pick = document.getElementById('molPick')!;
+  const picks = [...pick.querySelectorAll<HTMLButtonElement>('[data-i]')];
   // The 3D cartoon loads once the page is idle; without WebGL, or when the
   // visitor has asked their browser to save data, the Cα trace of the first
   // structure is drawn instead (a few KB rather than the viewer library).
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const onShow = (i: number) => picks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-  const onPlay = (on: boolean) => {
-    play.setAttribute('aria-label', on ? 'Pause rotation' : 'Rotate the structure');
-    play.querySelectorAll<HTMLElement>('[data-ic]').forEach((s) => { const show = (s.dataset.ic === 'pause') === on; s.hidden = !show; s.style.display = show ? 'contents' : ''; });
-  };
   const start = async () => {
-    const hero = saveData ? null : await initHero3D(view, { base: import.meta.env.BASE_URL.replace(/\/?$/, '/'), playing: !reduce, onShow, onPlay });
-    if (!hero) { view.hidden = true; ctl.hidden = true; canvas.hidden = false; initMolecule(canvas, reduce); return; }
+    const hero = saveData ? null : await initHero3D(view, { base: import.meta.env.BASE_URL.replace(/\/?$/, '/'), playing: moving(), onShow });
+    if (!hero) { view.hidden = true; pick.hidden = true; document.getElementById('molPickNote')!.hidden = true; canvas.hidden = false; onMoving(initMolecule(canvas, reduced).play); return; }
     picks.forEach((b) => b.addEventListener('click', () => hero.select(+b.dataset.i!)));
-    play.addEventListener('click', () => hero.toggle());
+    onMoving(hero.play);
   };
   ('requestIdleCallback' in window) ? (window as any).requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300);
 </script>

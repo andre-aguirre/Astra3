@@ -1,0 +1,14 @@
+---
+/** The small pause button in a figure that moves. One press stops everything on the page that moves by itself. */
+import { ICON } from '../lib/icons';
+---
+<button class="icon-btn motion" type="button" data-motion aria-label="Pause animation"><span data-ic="pause" style="display:contents"><Fragment set:html={ICON.pause} /></span><span data-ic="play" hidden><Fragment set:html={ICON.play} /></span></button>
+<script>
+  import { moving, onMoving, setMoving } from '../lib/motion';
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-motion]')];
+  buttons.forEach((b) => b.addEventListener('click', () => setMoving(!moving())));
+  onMoving((on) => buttons.forEach((b) => {
+    b.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation');
+    b.querySelectorAll<HTMLElement>('[data-ic]').forEach((s) => { const show = (s.dataset.ic === 'pause') === on; s.hidden = !show; s.style.display = show ? 'contents' : ''; });
+  }));
+</script>

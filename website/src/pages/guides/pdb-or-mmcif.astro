@@ -12,8 +12,8 @@ import Run from '../../components/Run.astro';
 <pre><code>{`ATOM      2  CA  MET A   1      26.091  52.849  39.889  1.00 37.14           C`}</code></pre>
     <p class="tcap">mmCIF format:</p>
 <pre><code>{`ATOM   2    C CA  . MET A 1 1   ? 26.091 52.849  39.889 1.00 37.14  ? 1   MET A CA  1`}</code></pre>
-    <p>The numbers are identical. What differs is how a program knows which number is which. In a PDB file, meaning comes from position: the chain is whatever character sits in column 22. In an mmCIF file, a list of names comes first (<code>_atom_site.Cartn_x</code> and so on), and the values follow in that order, separated by spaces.</p>
-    <p>We compared the two files for 1AKE atom by atom. All 3,816 atoms agree in name, residue, chain, coordinates and B-factor. Superposing 1AKE on 4AKE in Astra3 gives 2.069145 Å from the PDB files and 2.069145 Å from the mmCIF files. Choosing a format is not a scientific decision. It only becomes one when the old format cannot hold your structure.</p>
+    <p>The numbers are identical, but a program tells them apart in different ways. In a PDB file, meaning comes from position: the chain is whatever character sits in column 22. In an mmCIF file, a list of names comes first (<code>_atom_site.Cartn_x</code> and so on), and the values follow in that order, separated by spaces.</p>
+    <p>We compared the two files for 1AKE atom by atom. All 3,816 atoms agree in name, residue, chain, coordinates and B-factor. Superposing 1AKE on 4AKE in Astra3 gives 2.069145 Å from the PDB files and 2.069145 Å from the mmCIF files. The choice of format becomes a scientific decision only when the old one cannot hold your structure.</p>
     <Run items={[
       ['PDB files', 'OVERLAY 1AKE 4AKE -alwaysreduce', 'Fetches both entries as legacy PDB files. The RMSD is in the report.'],
       ['mmCIF files', 'OVERLAY 1AKE -mmCIF 4AKE -mmCIF -alwaysreduce', 'Fetches both entries as mmCIF files. The RMSD in the report is the same.'],
@@ -50,7 +50,7 @@ import Run from '../../components/Run.astro';
     <p>An mmCIF file records both the numbers the authors used (<code>auth_seq_id</code>, <code>auth_asym_id</code>) and a systematic set that starts at 1 for each sequence (<code>label_seq_id</code>, <code>label_asym_id</code>). The PDB file contains only the authors’ numbers, and so does the paper. PyMOL and ChimeraX show the authors’ numbers by default. If a script of your own reports that your catalytic residue is now a glycine, it is probably reading the other column.</p>
     <p>Neither set is guaranteed to match UniProt. In maltose-binding protein, residue 1 of entry 1OMP is residue 27 of the UniProt sequence, because the structure begins after the signal peptide.</p>
     <h3>Scripts that assume four characters</h3>
-    <p>Search your code for patterns such as <code>[0-9][A-Za-z0-9]{'{3}'}</code>, for file names ending in <code>.pdb</code>, and for any line that cuts text at fixed columns. Those are the three places where an old pipeline will fail, and it may do so without an error message.</p>
+    <p>Search your code for patterns such as <code>[0-9][A-Za-z0-9]{'{3}'}</code>, for file names ending in <code>.pdb</code>, and for any line that cuts text at fixed columns. An old pipeline can fail in any of the three, and it may do so without an error message.</p>
   </section>
 
   <section id="programs">

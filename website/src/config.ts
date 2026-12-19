@@ -193,7 +193,7 @@ export const CONFIG = {
     { file: 'analysis-complete', name: 'Single structure', caption: 'A single-structure analysis finishing: PyMOL runs in the background while Astra3 streams live console output and saves the report, session, and six images.' },
     { file: 'viewer-3d', name: '3D viewer', caption: 'An interactive 3D viewer built into Astra3, with chain visibility, representation styles, and camera controls.' },
     { file: 'report-summary', name: 'Report', caption: 'The HTML report explains what changed and why, down to displacement, rotation, and burial at each terminus.' },
-    { file: 'report-images', name: 'Report images', caption: 'Ray-traced views from six angles are generated automatically for every analysis and organized for easy review.' },
+    { file: 'report-images', name: 'Report images', caption: 'Ray-traced views from six angles, generated automatically for every analysis.' },
     { file: 'batch', name: 'Batch', caption: 'Batch mode processes a whole queue of structures unattended, with the same reports and images for each one.' },
     { file: 'termini-question', name: 'Termini', caption: 'Astra3 asks before making a change, like trimming a misaligned terminus, and describes exactly why.', pos: '100% 0' },
     { file: 'summary-tab', name: 'Summary', caption: 'A visual summary of every recent analysis, so you can jump back into any report, session, or output folder.' },
