@@ -17,7 +17,7 @@ const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch']
         <h2>Align structures onto a shared reference.</h2>
         <p>OVERLAY aligns two or more structures onto one reference by least-squares fitting of residues paired by sequence alignment, refined in up to five cycles as PyMOL's <span class="mono">align</span> does. By default Astra3 picks the structure with the fewest bound ligands as the reference and records why; <span class="mono">-reference&lt;ID&gt;</span> overrides it.</p>
         <ul class="specs"><li>RMSD per aligned structure, with aligned atom and residue counts</li><li>A C-alpha pairwise RMSD matrix across every loaded structure</li><li>Six views of all structures together, six of each comparison, each with a colour key</li><li>Per-structure <span class="mono">-mmCIF</span>, e.g. <span class="mono">OVERLAY 6DK3 9BOX -mmCIF</span></li></ul>
-        <a class="go" href={u('/docs#overlay')}>OVERLAY documentation <Fragment set:html={ICON.arrow} /></a>
+        <p class="links"><a class="go" href={u('/docs#overlay')}>OVERLAY documentation <Fragment set:html={ICON.arrow} /></a><a class="go" href={u('/guides/rmsd-matrix/')}>Guide to RMSD matrices <Fragment set:html={ICON.arrow} /></a></p>
       </div>
       <div class="viz">
         <Plate height={790} views={[
@@ -77,14 +77,14 @@ const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch']
     <section class="feat" id="formats">
       <div class="txt">
         <h2>Legacy PDB, mmCIF, or your own files.</h2>
-        <p>Structures fetched by ID are tried as legacy PDB first and fall back to mmCIF automatically when that format is not available. Add <span class="mono">-mmCIF</span> to request it directly, per structure in OVERLAY and TERMINI.</p>
+        <p>Structures fetched by ID load as mmCIF or legacy PDB, with automatic fallback to the other. Choose the default in Settings, or add <span class="mono">-mmCIF</span> in the console, per structure in OVERLAY and TERMINI. The <a href={u('/guides/pdb-or-mmcif/')}>guide to the two formats</a> covers what changes in July 2027.</p>
         <p>Local files load through IMPORT and receive a session-only <span class="mono">AST-XXXX</span> ID you can use anywhere a PDB ID is accepted. Imported files stay offline unless a file names a PDB entry and you approve using that entry's public data.</p>
       </div>
       <div class="viz">
         <div class="tw"><table class="t">
           <thead><tr><th>Source</th><th>Formats</th><th>Notes</th></tr></thead>
           <tbody>
-            <tr><td>Fetch by PDB ID</td><td><code>PDB</code> <code>mmCIF</code></td><td>Automatic fallback to mmCIF</td></tr>
+            <tr><td>Fetch by PDB ID</td><td><code>PDB</code> <code>mmCIF</code></td><td>Automatic fallback to the other format</td></tr>
             <tr><td>IMPORT</td><td><code>.pdb</code> <code>.ent</code> <code>.cif</code> <code>.mmcif</code> <code>.pse</code>, coordinate files also <code>.gz</code></td><td>Assigned an AST-XXXX ID for the session</td></tr>
             <tr><td>Session output</td><td><code>.pse</code> <code>.pdb</code></td><td>A <span class="mono">.pdb</span> is always written for the viewer</td></tr>
           </tbody>
@@ -95,7 +95,7 @@ const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch']
       <div class="txt">
         <h2>One analysis, four consistent exports.</h2>
         <p><span class="mono">Astra3_Report.html</span>, <span class="mono">Protein_Information.txt</span> and a machine-readable <span class="mono">Astra3_Report.json</span> are written for every run; CSV, also machine-readable, is opt-in with <span class="mono">-csv</span>. Unavailable values are JSON <span class="mono">null</span>, so tooling can tell "unknown" from a real number.</p>
-        <p>Reports cover structure quality, chains and missing residues, sequence, ligands and binding-site residues, a HETATM audit, disulfides, and, new in 1.9.0, wwPDB validation outliers, the UniProt reference with declared mutations, and Pfam, CATH, ECOD and SCOP domains in the structure's own numbering.</p>
+        <p>Reports cover structure quality, chains and <a href={u('/guides/missing-residues/')}>missing residues</a>, sequence, ligands and <a href={u('/guides/residues-near-a-ligand/')}>binding-site residues</a>, a HETATM audit, disulfides, and, new in 1.9.0, wwPDB validation outliers, the UniProt reference with declared mutations, and Pfam, CATH, ECOD and SCOP domains in the structure's own numbering.</p>
         <a class="go" href={u('/docs#reports')}>Reports documentation <Fragment set:html={ICON.arrow} /></a>
       </div>
       <div class="viz file">

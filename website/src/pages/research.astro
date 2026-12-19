@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchSection from '../components/ResearchSection.astro';
 import { CONFIG } from '../config';
+import { u } from '../lib/url';
 ---
 <BaseLayout title="Research & Citation · Astra3" description="Scientific use cases, reproducibility and citation information for Astra3, a structural analysis toolkit that runs on PyMOL, ChimeraX or its own built-in engine." current="research">
 <header class="page-head mid"><div class="wrap"><h1>For structural biology workflows that need to be repeatable.</h1><p class="lede">Every number in an Astra3 report can be traced to the coordinates or the entry's own records.</p></div></header>
@@ -9,11 +10,11 @@ import { CONFIG } from '../config';
     <section class="res-first">
       <h2>Where Astra3 fits</h2>
       <div class="uses">
-        <div><h3>Entries of the same protein</h3><p>Find related entries by UniProt accession, then align them with OVERLAY and review RMSD and the pairwise matrix.</p></div>
+        <div><h3>Entries of the same protein</h3><p>Find related entries by UniProt accession, then align them with OVERLAY and review RMSD and the <a href={u('/guides/rmsd-matrix/')}>pairwise matrix</a>.</p></div>
         <div><h3>Terminal regions and tags</h3><p>Check how termini are displaced or reoriented between structures before planning a terminal fusion or tag.</p></div>
-        <div><h3>Consistent figures at scale</h3><p>Render the same six views with the same colours for every structure in a set, ready for multi-panel figures.</p></div>
+        <div><h3>Consistent figures at scale</h3><p>Render the same six views with the same colours for every structure in a set, ready for <a href={u('/guides/matching-figures/')}>multi-panel figures</a>.</p></div>
         <div><h3>Choosing structures</h3><p>Compare method, resolution, validation outliers, missing residues and declared mutations before choosing a model.</p></div>
-        <div><h3>Binding-site context</h3><p>List residues near each ligand and possible polar contacts, reported as geometry.</p></div>
+        <div><h3>Binding-site context</h3><p>List <a href={u('/guides/residues-near-a-ligand/')}>residues near each ligand</a> and possible polar contacts, reported as geometry.</p></div>
         <div><h3>Reproducible exercises</h3><p>The same command gives the same session and report, so a class can reproduce a result exactly.</p></div>
       </div>
     </section>

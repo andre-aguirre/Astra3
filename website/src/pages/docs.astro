@@ -78,7 +78,7 @@ const jsonLd = {
 <pre><code>OVERLAY &lt;id&gt; &lt;id&gt; [&lt;id&gt; ...] [flags]
 OVERLAY 3FXI 1RO6 1ROR -reference1RO6</code></pre>
           <p>Aligns two or more structures onto a shared reference by least-squares fitting (Kabsch) of matching atoms in residues paired by sequence alignment, with up to five cycles that set aside pairs further apart than 2.0 × RMSD (the defaults of PyMOL's <code>align</code>). The reference defaults to the structure with the fewest bound ligands (a tie goes to the one most similar in sequence to the others, never to input order), a heuristic rather than a quality assessment; the report records the reasoning. If a requested <code>-reference</code> ID was not loaded, Astra3 falls back to automatic selection and notes it.</p>
-          <p>Output: RMSD per structure with aligned atoms and residues, a C-alpha pairwise RMSD matrix, six views of all structures and of each comparison, and with <code>-csv</code> both <code>Overlay_Summary.csv</code> and <code>Pairwise_RMSD_Matrix.csv</code>.</p>
+          <p>Output: RMSD per structure with aligned atoms and residues, a C-alpha pairwise RMSD matrix, six views of all structures and of each comparison, and with <code>-csv</code> both <code>Overlay_Summary.csv</code> and <code>Pairwise_RMSD_Matrix.csv</code>. The <a href={u('/guides/rmsd-matrix/')}>guide to RMSD matrices</a> shows how setting pairs aside changes the numbers.</p>
         </section>
         <section id="termini" data-group="Commands">
           <h2>TERMINI</h2>
@@ -98,7 +98,7 @@ OVERLAY 3FXI 1RO6 1ROR -reference1RO6</code></pre>
           <h2>BATCH</h2>
 <pre><code>BATCH 1AKE 4AKE 2AK3
 BATCH batch.txt -alwaysreduce</code></pre>
-          <p>Processes structures one after another without stopping the run if one fails. A batch file has one ID per line; blank lines and lines starting with <code>#</code> are ignored. IDs are normalised and deduplicated.</p>
+          <p>Processes structures one after another without stopping the run if one fails. A batch file has one ID per line; blank lines and lines starting with <code>#</code> are ignored. IDs are normalised and deduplicated. Each structure is oriented by its own shape, so use OVERLAY for <a href={u('/guides/matching-figures/')}>figures that must match</a>.</p>
           <h3>Redundant chains</h3>
           <div class="tw"><table class="t"><thead><tr><th>Flag</th><th>Effect</th></tr></thead><tbody>
             <tr><td><code>-alwaysreduce</code></td><td>Always keep one chain; never prompt</td></tr>
@@ -115,17 +115,17 @@ BATCH batch.txt -alwaysreduce</code></pre>
           <p><code>Astra3_Report.html</code> is self-contained, with relative image and session paths, so the whole output folder can be zipped and shared. It includes info icons that explain each value, colour keys on image groups, foldable sections, a dark-mode switch and an Open Session button.</p>
           <ul>
             <li><strong>Structure quality:</strong> method, resolution, chains, ligands, ions, B-factors, alternate conformations</li>
-            <li><strong>Chains:</strong> terminus ranges and missing residues from <code>REMARK 465</code> or the mmCIF equivalent</li>
-            <li><strong>Ligands:</strong> binding-site residues within 4.0 Å and possible polar contacts within 3.5 Å</li>
+            <li><strong>Chains:</strong> terminus ranges and <a href={u('/guides/missing-residues/')}>missing residues</a> from <code>REMARK 465</code> or the mmCIF equivalent</li>
+            <li><strong>Ligands:</strong> <a href={u('/guides/residues-near-a-ligand/')}>binding-site residues</a> within 4.0 Å and possible polar contacts within 3.5 Å</li>
             <li><strong>Ions:</strong> coordinating protein O, His N and Cys S atoms within each metal’s distance limits (Harding 2006), with their distances</li>
             <li><strong>HETATM audit</strong>, geometric <strong>disulfides</strong> (Sγ–Sγ ≤ 2.5 Å) and a <strong>water summary</strong></li>
-            <li><strong>1.9.0:</strong> wwPDB validation (clashscore, Ramachandran, rotamer and real-space fit outliers), UniProt reference and declared mutations, Pfam/CATH/ECOD/SCOP domains, cross-checks, and a Methods paragraph saved as <code>Methods.txt</code></li>
+            <li><strong>1.9.0:</strong> wwPDB validation (clashscore, Ramachandran, rotamer and real-space fit outliers), UniProt reference and declared mutations, Pfam/CATH/ECOD/SCOP domains, cross-checks, and a <a href={u('/guides/methods-section/')}>Methods paragraph</a> saved as <code>Methods.txt</code></li>
           </ul>
           <p>If the Protein Data Bank cannot be reached, analyses still complete and the report says which information is unavailable.</p>
         </section>
         <section id="formats" data-group="Output">
           <h2>PDB and mmCIF</h2>
-          <p>Legacy PDB is tried first when fetching by ID; if a structure isn't available in that format Astra3 falls back to mmCIF. Use <code>-mmCIF</code> to request it directly, or attach it after one ID in OVERLAY/TERMINI (<code>OVERLAY 6DK3 9BOX -mmCIF</code> fetches only 9BOX as mmCIF).</p>
+          <p>Structures fetched by ID load as mmCIF or legacy PDB, with automatic fallback to the other. Choose the default in Settings. In the console, add <code>-mmCIF</code> to request mmCIF, or attach it after one ID in OVERLAY/TERMINI (<code>OVERLAY 6DK3 9BOX -mmCIF</code> fetches only 9BOX as mmCIF). The <a href={u('/guides/pdb-or-mmcif/')}>guide to the two formats</a> covers which to choose and what changes in July 2027.</p>
         </section>
         <section id="exports" data-group="Output">
           <h2>CSV and JSON</h2>

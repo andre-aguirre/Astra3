@@ -4,7 +4,7 @@ import { PUBLISHED } from '../../lib/guides';
 import { u } from '../../lib/url';
 ---
 <BaseLayout title="Guides · Astra3" description="Practical guides to working with protein structures in PyMOL, ChimeraX and Astra3, with published references and numbers from real runs." current="guides">
-  <header class="page-head"><div class="wrap"><h1>Guides</h1><p class="lede">Answers to questions that come up when working with protein structures. They work whether or not you use Astra3: the steps for PyMOL and ChimeraX are included, the papers are cited, and the numbers come from runs you can repeat within minutes.</p></div></header>
+  <header class="page-head"><div class="wrap"><h1>Guides</h1><p class="lede">Answers to questions that come up when working with protein structures. Useful whether or not you use Astra3: the steps for PyMOL and ChimeraX are included, the papers are cited, and the numbers come from runs you can repeat within minutes.</p></div></header>
   <div class="wrap guide-list">
     <ul>
       {PUBLISHED.map((g) => <li><a href={u(`/guides/${g.slug}/`)}><h2>{g.title}</h2><p>{g.blurb}</p></a></li>)}
