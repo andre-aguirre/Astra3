@@ -1,0 +1,90 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Run from '../../components/Run.astro';
+import Fig from '../../components/Fig.astro';
+---
+<GuideLayout slug="residues-near-a-ligand" image="guides/biotin-site.webp">
+  <div class="answer"><p><strong>Short answer.</strong> Select every residue with at least one atom within about 4 Å of the ligand. In PyMOL that is <code>select near, byres (polymer within 4 of resn BTN)</code>, with your ligand’s three-letter code in place of BTN. Then check that the file contains the whole biological assembly, because part of a binding site can belong to a neighbouring subunit that the standard file leaves out.</p></div>
+
+  <section id="example">
+    <h2>The example: biotin and streptavidin</h2>
+    <p>Streptavidin holds biotin so tightly that many laboratory assays treat the connection as permanent [@weber1989]. PDB entry 1STP shows the two together at 2.6 Å resolution. Biotin’s code in the file is BTN, and the deposited coordinates contain one protein chain with one biotin in it.</p>
+    <p>A cutoff of 4 Å finds 16 residues. Seven of them also place a nitrogen or oxygen atom within 3.5 Å of a nitrogen or oxygen on the biotin, which makes them candidates for hydrogen bonds.</p>
+    <p class="tcap"><b>Table 1.</b> Residues within 4 Å of biotin in 1STP, chain A.</p>
+    <div class="tw"><table class="t"><thead><tr><th>Residue</th><th>Protein atom</th><th>Biotin atom</th><th>Distance</th></tr></thead><tbody>
+      <tr><td>Asn23</td><td>ND2</td><td>O3</td><td>2.99 Å</td></tr>
+      <tr><td>Ser27</td><td>OG</td><td>O3</td><td>2.77 Å</td></tr>
+      <tr><td>Tyr43</td><td>OH</td><td>O3</td><td>2.58 Å</td></tr>
+      <tr><td>Ser45</td><td>OG</td><td>N2</td><td>3.04 Å</td></tr>
+      <tr><td>Asn49</td><td>N</td><td>O12</td><td>2.95 Å</td></tr>
+      <tr><td>Ser88</td><td>OG</td><td>O11</td><td>2.69 Å</td></tr>
+      <tr><td>Asp128</td><td>OD2</td><td>N1</td><td>2.78 Å</td></tr>
+      <tr><td colspan="4">Near, without a close N/O pair: Leu25, Val47, Gly48, Trp79, Ala86, Thr90, Trp92, Trp108, Leu110</td></tr>
+    </tbody></table></div>
+    <p>Astra3 returned this list, residue for residue and distance for distance, whether it ran on PyMOL, on ChimeraX or on its own engine. ChimeraX’s own <code>hbonds</code> command picks out the same seven residues.</p>
+  </section>
+
+  <section id="assembly">
+    <h2>The residue that is missing from the list</h2>
+    <p>Streptavidin works as a tetramer [@hendrickson1989], yet 1STP contains a single subunit. This is normal. A crystallographic entry stores the smallest piece from which the crystal can be rebuilt, the asymmetric unit, and leaves the remainder to symmetry. It is an economical arrangement, and an excellent way to overlook a tryptophan.</p>
+    <Fig n={1} images={[{ src: 'guides/biotin-site.webp', alt: 'The biotin-binding site of streptavidin. Biotin sits among the side chains of one subunit, in lavender, while tryptophan 120 of a neighbouring subunit, in gold, reaches in from the side.', w: 1400, h: 1081 }]}>The biotin site in 1STP with the neighbouring subunit (gold) rebuilt from crystal symmetry. Trp120 belongs to that neighbour, so a search of the standard file cannot find it. Drawn in PyMOL.</Fig>
+    <p>The tryptophan in question, Trp120, reaches across from the next subunit and touches the biotin. It is not a minor contact. When it was replaced with phenylalanine, the protein still formed tetramers and still bound one biotin per subunit, but its affinity fell to roughly 10<sup>8</sup> M<sup>−1</sup>, a substantial loss for streptavidin [@sano1995]. Searching the full assembly instead of the asymmetric unit finds 17 residues, and the seventeenth is Trp120.</p>
+    <p>The assembly listed in an entry is itself an interpretation, proposed by the authors, by software, or by both. Automatic assignment from the crystal has been reported to succeed 80 to 90% of the time [@krissinel2007], so confirm it against the paper when the site lies between two subunits.</p>
+    <Run items={[
+      ['Table 1', '1STP -csv', 'The table appears in the report and is saved as <code>Ligand_Environment.csv</code>, ready for a spreadsheet.'],
+    ]} />
+  </section>
+
+  <section id="pymol">
+    <h2>In PyMOL</h2>
+    <p>For the coordinates as deposited:</p>
+<pre><code>{`fetch 1stp
+select near, byres (polymer within 4 of resn BTN)
+iterate near and name CA, print(chain, resi, resn)
+distance polar, resn BTN and elem N+O, polymer and elem N+O, 3.5`}</code></pre>
+    <p>The parentheses matter. <code>byres</code> widens the selection from the atoms that are close to the whole residues that own them, so it has to act on the finished distance search.</p>
+    <p>For the biological assembly:</p>
+<pre><code>{`delete all
+set assembly, 1
+fetch 1stp
+split_states 1stp
+delete 1stp
+select near, byres (polymer within 4 of (1stp_0001 and resn BTN))
+iterate near and name CA, print(model, resi, resn)`}</code></pre>
+    <p>The last line now includes <code>1stp_0003 120 TRP</code>, the neighbour’s tryptophan. Type <code>set assembly, ""</code> afterwards, or every later <code>fetch</code> will arrive as an assembly too.</p>
+  </section>
+
+  <section id="chimerax">
+    <h2>In ChimeraX</h2>
+<pre><code>{`open 1stp
+sym #1 assembly 1
+close #1
+select zone #2.1:BTN 4 protein residues true
+info residues sel`}</code></pre>
+    <p>The results appear in the Log, with the neighbour listed as <code>#2.3/A:120</code>. For hydrogen bonds judged on geometry as well as distance, run <code>hbonds :BTN reveal true log true</code> on the deposited file. It also reports bonds to water, which a protein-only search leaves out.</p>
+  </section>
+
+  <section id="astra3">
+    <h2>In Astra3</h2>
+    <p>Open <b>Single Structure</b>, enter 1STP and turn on CSV export, or type <code>1STP -csv</code>. The report lists every ligand with its nearby residues and possible polar contacts, and the same table is saved as <code>Ligand_Environment.csv</code>, ready for a spreadsheet or a supplement.</p>
+    <p>For the assembly, download <a href="https://files.rcsb.org/download/1STP-assembly1.cif.gz">1STP-assembly1.cif.gz</a> from RCSB, bring it in with <b>Import Local</b>, and keep all chains when Astra3 asks. Run this way, it lists Trp120 from chain A-3 beside the biotin of chain A, in agreement with PyMOL and ChimeraX.</p>
+  </section>
+
+  <section id="cutoff">
+    <h2>Which cutoff to use</h2>
+    <p>A cutoff is a convention, not a measurement. For the biotin in 1STP, changing it has this effect:</p>
+    <div class="tw"><table class="t"><thead><tr><th>Cutoff</th><th>Residues found in chain A</th></tr></thead><tbody>
+      <tr><td>3.5 Å</td><td>10</td></tr><tr><td>4.0 Å</td><td>16</td></tr><tr><td>4.5 Å</td><td>16</td></tr><tr><td>5.0 Å</td><td>17</td></tr>
+    </tbody></table></div>
+    <p>Four ångströms is a common choice because it captures direct contacts between heavy atoms without gathering up the second layer of residues behind them. Whatever value you choose, report it, and use the same one for every structure you compare.</p>
+  </section>
+
+  <section id="limits">
+    <h2>What a distance does not tell you</h2>
+    <ul>
+      <li><b>A short N to O distance is not yet a hydrogen bond.</b> A bond also needs a donor, an acceptor and a suitable angle [@mcdonald1994]. Astra3 reports possible polar contacts for this reason and leaves the verdict to you. A dedicated tool such as PLIP classifies the interaction types [@salentin2015].</li>
+      <li><b>The ligand is a model as well.</b> It was built into electron density that may be clear, or may be a matter of faith. One analysis of electron density discusses deposited ligand structures that contain no ligand [@pozharski2013], and a later review politely reports cases of “overenthusiastic interpretation” [@deller2015]. Read the ligand section of the wwPDB validation report before building a hypothesis on a single contact.</li>
+      <li><b>Near is not the same as important.</b> Distance says who is in the room. A mutation, as with Trp120, says who was holding the door.</li>
+    </ul>
+  </section>
+</GuideLayout>

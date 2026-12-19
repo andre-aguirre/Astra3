@@ -10,6 +10,13 @@ export const GUIDES: Guide[] = [
     related: [],
   },
   {
+    slug: 'residues-near-a-ligand',
+    title: 'How to find the residues around a ligand in a PDB file',
+    description: 'List every residue within 4 Å of a ligand and its possible hydrogen bonds in PyMOL, ChimeraX or Astra3, and how to avoid missing the ones that are not in the file.',
+    blurb: 'Biotin bound to streptavidin, including the residue that is missing from the standard file.',
+    related: [],
+  },
+  {
     slug: 'pdb-or-mmcif',
     title: 'PDB or mmCIF: which file format should I download?',
     description: 'The difference between PDB and mmCIF files, what the old format cannot hold, and what changes on 21 July 2027 when new entries stop getting PDB files.',
