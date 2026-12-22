@@ -89,7 +89,7 @@ export const CONFIG = {
     },
     {
       version: '2.0.1',
-      date: '2026-10-31',
+      date: '2026-10-28',
       items: [
         ['Astra3 Engine (built-in)', 'a third engine that is part of Astra3, for computers without PyMOL or ChimeraX. It runs the same analysis and saves a PyMOL .pse and a ChimeraX .cxc.'],
         ['ChimeraX', 'Astra3 runs with UCSF ChimeraX as well as PyMOL, and their measurements agree to within rounding. The top bar shows the engine in use and switches between them.'],
@@ -117,7 +117,7 @@ export const CONFIG = {
     },
     {
       version: '1.9.2',
-      date: '2026-09-25',
+      date: '2026-09-28',
       items: [
         ['TERMINI', 'orientation change and Terminal Projection Vector angle change for each terminus, with local RMSD in place and refit.'],
         ['Orientation arrows', 'close-ups draw each terminus’s orientation vector, pointing out of the protein at both ends.'],
@@ -147,7 +147,7 @@ export const CONFIG = {
     },
     {
       version: '1.9.0',
-      date: '2026-09-20',
+      date: '2026-09-22',
       items: [
         ['Related Structures tab', 'finds every experimental entry of the same protein, with method, resolution, ligands, mutations and coverage, suggests OVERLAY or TERMINI use, and warns before you run.'],
         ['Validation data', 'from the wwPDB validation report: clashscore, Ramachandran, rotamer and real-space fit outliers, with the outlier residues.'],
