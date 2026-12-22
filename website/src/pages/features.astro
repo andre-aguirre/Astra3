@@ -43,7 +43,7 @@ const jump = [['overlay', 'Overlay'], ['termini', 'Termini'], ['batch', 'Batch']
       <h2>Process a whole queue, unattended.</h2>
       <div class="cols">
         <p>BATCH runs structures one after another without stopping if one fails. IDs are case-insensitive and deduplicated, and every structure gets its own output folder, exactly as if it had been run alone.</p>
-        <p>Redundant chains can be decided in advance with <span class="mono">-alwaysreduce</span>, <span class="mono">-keephomomers</span> and an ordered <span class="mono">-reducepriority</span> (default <span class="mono brk"><Breaks>missing,leastligands,chainA</Breaks></span>), so a long batch never waits for input.</p>
+        <p>Redundant chains can be decided in advance with <span class="mono">-alwaysreduce</span>, <span class="mono">-keephomomers</span> and an ordered <span class="mono">-reducepriority</span> (default <span class="mono brk"><Breaks>missing,leastligands,chainA</Breaks></span>), so a long batch does not stop to ask about them. Add <span class="mono">-chromophoreprotein</span> or <span class="mono">-chromophoreligand</span> if an entry may contain a chromophore built into the chain, since Astra3 otherwise asks how to count it.</p>
         <a class="go" href={u('/docs#batch')}>BATCH documentation <Fragment set:html={ICON.arrow} /></a>
       </div>
       <div class="viz batch-viz">

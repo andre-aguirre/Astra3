@@ -36,7 +36,7 @@ const jsonLd = {
           <h2>Installation</h2>
           <h3>macOS</h3>
           <p><strong>Requirements:</strong> macOS 12 Monterey or later, Intel or Apple Silicon, and PyMOL or ChimeraX installed separately, or neither if you use the built-in Astra3 Engine. PyMOL must be built on Python 3.7 or newer, as current releases are. Download the <code>.dmg</code> from <a href={CONFIG.latestReleaseUrl} target="_blank" rel="noopener">GitHub Releases</a> and drag Astra3 into Applications.</p>
-          <p>On first launch Astra3 looks for PyMOL in <code>/Applications/PyMOL.app</code>, <code>~/Applications</code>, Homebrew and conda/pip installs. It verifies a candidate by briefly launching it and watching for PyMOL's startup output, and shows "PyMOL location verified" when it passes.</p>
+          <p>On first launch Astra3 looks for PyMOL in <code>/Applications/PyMOL.app</code>, <code>~/Applications</code>, Homebrew and conda/pip installs. It verifies a candidate by briefly launching it and running a small test script, and only uses it if that passes.</p>
           <div class="tw"><table class="t"><thead><tr><th>What</th><th>Location on macOS</th></tr></thead><tbody>
             <tr><td>Analysis output</td><td><code class="brk"><Breaks>~/Documents/Astra3/Protein_outputs/</Breaks></code> (configurable)</td></tr>
             <tr><td>Saved settings</td><td><code class="brk"><Breaks>~/Library/Application Support/Astra3/tools/</Breaks></code></td></tr>
@@ -62,7 +62,7 @@ const jsonLd = {
         <section id="single" data-group="Commands">
           <h2>Single-structure analysis</h2>
 <pre><code>&lt;PDB ID&gt; [flags]
-1ABC -medium -csv</code></pre>
+1HEW -medium -csv</code></pre>
           <div class="tw"><table class="t"><thead><tr><th>Flag</th><th>Effect</th></tr></thead><tbody>
             <tr><td><code>-low</code> <code>-medium</code> <code>-excellent</code></td><td>Image quality (medium is the default)</td></tr>
             <tr><td><code>-skipimage</code></td><td>Report and session only</td></tr>
@@ -76,7 +76,7 @@ const jsonLd = {
         <section id="overlay" data-group="Commands">
           <h2>OVERLAY</h2>
 <pre><code>OVERLAY &lt;id&gt; &lt;id&gt; [&lt;id&gt; ...] [flags]
-OVERLAY 3FXI 1RO6 1ROR -reference1RO6</code></pre>
+OVERLAY 1RO6 1ROR -reference1RO6</code></pre>
           <p>Aligns two or more structures onto a shared reference by least-squares fitting (Kabsch) of matching atoms in residues paired by sequence alignment, with up to five cycles that set aside pairs further apart than 2.0 × RMSD (the defaults of PyMOL's <code>align</code>). The reference defaults to the structure with the fewest bound ligands (a tie goes to the one most similar in sequence to the others, never to input order), a heuristic rather than a quality assessment; the report records the reasoning. If a requested <code>-reference</code> ID was not loaded, Astra3 falls back to automatic selection and notes it.</p>
           <p>Output: RMSD per structure with aligned atoms and residues, a C-alpha pairwise RMSD matrix, six views of all structures and of each comparison, and with <code>-csv</code> both <code>Overlay_Summary.csv</code> and <code>Pairwise_RMSD_Matrix.csv</code>. The <a href={u('/guides/rmsd-matrix/')}>guide to RMSD matrices</a> shows how setting pairs aside changes the numbers.</p>
         </section>
@@ -143,7 +143,7 @@ BATCH batch.txt -alwaysreduce</code></pre>
           <p>You selected something other than PyMOL. Choose PyMOL's own application; the common locations are <code class="brk"><Breaks>/Applications/PyMOL.app/Contents/MacOS/PyMOL</Breaks></code> on macOS and <code class="brk"><Breaks>%LOCALAPPDATA%\Schrodinger\PyMOL2\PyMOLWin.exe</Breaks></code> on Windows.</p>
           <h3>"… is built for Intel Macs" (Apple Silicon)</h3>
           <p>That PyMOL is an Intel build. Install a Universal or Apple Silicon version of PyMOL. On macOS 27 and earlier, installing Rosetta with <code class="brk"><Breaks>softwareupdate --install-rosetta</Breaks></code> in Terminal also works; macOS 28 and later will not provide Rosetta for apps. While an Intel PyMOL runs through Rosetta, the Console says so when PyMOL starts.</p>
-          <h3>"PyMOL could not be found."</h3>
+          <h3>"PyMOL was not found on this computer."</h3>
           <p>PyMOL was moved, renamed or removed. The setup dialog reopens; browse to the new location. Changing a configured path restarts Astra3 so it applies everywhere.</p>
           <h3>Analyses fail when saving</h3>
           <p>On macOS, folder access may have been denied. Grant it under System Settings → Privacy &amp; Security → Files and Folders, or choose another output folder in Settings. On Windows, choose an output folder you can write to, such as one in your user folder.</p>
