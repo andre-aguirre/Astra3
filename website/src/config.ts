@@ -33,6 +33,8 @@ export const CONFIG = {
   linkedinUrl: 'https://www.linkedin.com/in/andre-alain-aguirre/',
   /** Address of the demo video, shown first among the app screenshots; null when there is none. */
   demoVideoUrl: null as string | null,
+  /** Address of the film in 4K on YouTube, linked under the player; null until it is there. */
+  film4kUrl: null as string | null,
 
   platforms: {
     macos: {

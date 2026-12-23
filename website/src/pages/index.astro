@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import Film from '../components/Film.astro';
 import Capabilities from '../components/Capabilities.astro';
 import AppViews from '../components/AppViews.astro';
 import Commands from '../components/Commands.astro';
@@ -29,6 +30,7 @@ const jsonLd = {
 ---
 <BaseLayout title="Astra3: Structural Analysis Toolkit" description={`Astra3 is a desktop app that compares protein structures, draws them, and writes up what it measured, using PyMOL, ChimeraX or its own built-in engine. Download for ${platformNames}.`} jsonLd={jsonLd}>
 <Hero />
+<Film />
 <Capabilities />
 <AppViews />
 <section class="block" aria-labelledby="h-what">

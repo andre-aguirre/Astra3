@@ -1,0 +1,23 @@
+---
+/**
+ * The film, served from the site itself in the browser's own player. Nothing
+ * but the poster loads until a visitor presses play. The captions repeat the
+ * words already in the picture, so they start switched off and sit at the top.
+ */
+import { CONFIG } from '../config';
+import { ICON } from '../lib/icons';
+import { u } from '../lib/url';
+---
+<section class="block" aria-labelledby="h-film">
+  <div class="wrap">
+    <div class="cite-head">
+      <h2 id="h-film">Astra3 in three minutes.</h2>
+      <p class="lede">The film follows PDB structures through loading, overlay, termini, ligands and batch to a finished report. It has music and no narration.</p>
+    </div>
+    <video class="shot film" controls playsinline preload="none" poster={u('/film/poster.jpg')} aria-label="Astra3 film, three minutes">
+      <source src={u('/film/web.mp4')} type="video/mp4" />
+      <track kind="captions" src={u('/film/captions.vtt')} srclang="en" label="English" />
+    </video>
+    {CONFIG.film4kUrl && <p class="links"><a class="go" href={CONFIG.film4kUrl} target="_blank" rel="noopener">Watch in 4K <Fragment set:html={ICON.arrow} /></a></p>}
+  </div>
+</section>

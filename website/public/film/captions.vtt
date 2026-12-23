@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:02.000 --> 00:00:06.000 line:13%
+One protein, two structures.
+
+00:00:06.000 --> 00:00:10.000 line:13%
+What changed?
+
+00:00:10.000 --> 00:00:14.000 line:13%
+Start with a PDB ID or file.
+
+00:00:14.000 --> 00:00:19.000 line:13%
+Water is removed. Every part gets a name.
+
+00:00:19.000 --> 00:00:23.000 line:13%
+The chain starts green and ends red.
+
+00:00:23.000 --> 00:00:27.000 line:13%
+Or choose your own colors.
+
+00:00:27.000 --> 00:00:32.000 line:13%
+Two copies? Astra3 recommends one and asks.
+
+00:00:32.000 --> 00:00:36.000 line:13%
+Matching residues are paired.
+
+00:00:36.000 --> 00:00:42.000 line:13%
+One structure turns until the pairs sit closest.
+
+00:00:42.000 --> 00:00:48.000 line:13%
+RMSD: the typical distance left between pairs.
+
+00:00:48.000 --> 00:00:56.000 line:13%
+Pairs that moved too far are set aside as outliers.
+
+00:00:56.000 --> 00:01:02.000 line:13%
+Read an RMSD with its residue count.
+
+00:01:02.000 --> 00:01:08.000 line:13%
+The core lines up. Two domains close.
+Interpolated motion
+
+00:01:08.000 --> 00:01:14.000 line:13%
+Same protein, different first residue.
+
+00:01:14.000 --> 00:01:20.000 line:13%
+Astra3 finds the shift and asks.
+
+00:01:20.000 --> 00:01:24.000 line:13%
+Now the same residues are compared.
+
+00:01:24.000 --> 00:01:30.000 line:13%
+Tip displacement
+How far the end residue moved
+
+00:01:30.000 --> 00:01:36.000 line:13%
+Centroid displacement
+How far the center of five end residues moved
+
+00:01:36.000 --> 00:01:42.000 line:13%
+Orientation change
+How much the ten end residues turned
+
+00:01:42.000 --> 00:01:50.000 line:13%
+Terminal Projection Vector
+Which way the very end of the chain points
+
+00:01:50.000 --> 00:01:58.000 line:13%
+Local RMSD
+Did the end change shape, or only shift?
+
+00:01:58.000 --> 00:02:04.000 line:13%
+Surface area and B-factor
+Both are compared at each end
+
+00:02:04.000 --> 00:02:10.000 line:13%
+Every residue within 4 Å of a ligand is listed.
+
+00:02:10.000 --> 00:02:16.000 line:13%
+Possible polar contacts, by distance alone.
+N and O within 3.5 Å
+
+00:02:16.000 --> 00:02:22.000 line:13%
+Find every experimental entry of the same protein.
+
+00:02:22.000 --> 00:02:28.000 line:13%
+Batch: one failure does not stop the list.
+
+00:02:28.000 --> 00:02:35.000 line:13%
+Every run ends in a report.
+
+00:02:35.000 --> 00:02:40.000 line:13%
+The report lists residues missing from the file.
+
+00:02:40.000 --> 00:02:46.000 line:13%
+Settings, versions and checksums are recorded.
+
+00:02:46.000 --> 00:02:52.000 line:13%
+Runs with PyMOL, ChimeraX or its own engine.
+RMSD, matching atoms
+
+00:02:52.000 --> 00:03:00.000 line:13%
+Free and open source, for macOS and Windows.
+andre-aguirre.github.io/Astra3

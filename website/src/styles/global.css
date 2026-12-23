@@ -213,6 +213,9 @@ footer{border-top:1px solid var(--line-0);padding-block:56px 40px;background:var
   .mol-pick button{padding:9px 8px;font-size:12.5px}
 }
 
+/* The film: 16:9 is kept free before anything has loaded, and the whole picture fits under the menu bar on short screens */
+.film{display:block;width:min(100%,calc((100svh - var(--nav-h) - 32px)*16/9));aspect-ratio:16/9}
+
 /* App screenshots: one large, the rest one click away */
 .views-head{margin-bottom:clamp(24px,3vw,40px)}
 .demo{width:100%;aspect-ratio:16/9;margin-bottom:40px}
