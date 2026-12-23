@@ -213,8 +213,28 @@ footer{border-top:1px solid var(--line-0);padding-block:56px 40px;background:var
   .mol-pick button{padding:9px 8px;font-size:12.5px}
 }
 
-/* The film: 16:9 is kept free before anything has loaded, and the whole picture fits under the menu bar on short screens */
-.film{display:block;width:min(100%,calc((100svh - var(--nav-h) - 32px)*16/9));aspect-ratio:16/9}
+/* The film. The plain form is a card with the browser's controls: no scripts, or reduced motion. */
+.film-sec{overflow-x:clip}
+.film-run{--film:0;--film-r:var(--r-lg);max-width:calc(var(--maxw) + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
+.film-box{width:min(100%,calc((100svh - var(--nav-h) - 32px)*16/9))}
+.film{display:block;width:100%;aspect-ratio:16/9}
+.film-ctl{display:none}
+.nav{transition:border-color 200ms ease,background-color 200ms ease,transform 320ms var(--ease-out)}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .film-box .film-pic{border-radius:var(--film-r);border-color:rgb(50 58 70/calc(1 - var(--film)))}
+  .film:not([controls]){cursor:pointer}
+  .film-ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+}
+/* On a wide window the film stays in place while the page scrolls past, grows to the whole screen and shrinks again. */
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference) and (min-width:861px) and (min-aspect-ratio:1/1){
+  .film-sec .cite-head{margin-bottom:0}
+  .film-run{max-width:none;padding:0;height:250vh;height:250svh}
+  .film-stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:clip;background:rgb(6 7 10/var(--film))}
+  .film-box{position:relative;width:min(100%,calc(100svh*16/9));transform:scale(.86)}
+  .film-ctl{position:absolute;inset:auto 16px 12px;margin:0}
+  .film-ctl .btn{background:rgb(11 13 16/.72)}
+  [data-film-full] .nav:not(:focus-within){transform:translateY(-100%)}
+}
 
 /* App screenshots: one large, the rest one click away */
 .views-head{margin-bottom:clamp(24px,3vw,40px)}

@@ -34,7 +34,7 @@ export const CONFIG = {
   /** Address of the demo video, shown first among the app screenshots; null when there is none. */
   demoVideoUrl: null as string | null,
   /** Address of the film in 4K on YouTube, linked under the player; null until it is there. */
-  film4kUrl: null as string | null,
+  film4kUrl: 'https://youtu.be/PwyD9k60SSI' as string | null,
 
   platforms: {
     macos: {
